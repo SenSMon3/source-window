@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from hashlib import sha256
 
@@ -24,3 +25,53 @@ class Source:
         if not 1 <= first <= last <= len(rows):
             raise ValueError("line outside document")
         return "\n".join(rows[first - 1 : last])
+
+
+@dataclass(frozen=True)
+class Passage:
+    heading: str
+    start: int
+    end: int
+    text: str
+
+
+def split(text: str, max_chars: int = 640) -> list[Passage]:
+    """Never split a single line or count a heading as evidence."""
+    if max_chars < 1:
+        raise ValueError("max_chars must be positive")
+    rows = lines(text)
+    headings = {}
+    blocks = []
+    start = None
+    size = 0
+
+    def flush(i):
+        nonlocal start, size
+        if start is not None:
+            blocks.append(
+                Passage(
+                    " / ".join(headings.values()),
+                    start,
+                    i - 1,
+                    "\n".join(rows[start - 1 : i - 1]),
+                )
+            )
+        start, size = None, 0
+
+    for i, line in enumerate(rows, 1):
+        title = re.match(r"^(#{1,6})\s+(.+)$", line)
+        if title:
+            flush(i)
+            depth = len(title[1])
+            headings = {k: v for k, v in headings.items() if k < depth}
+            headings[depth] = title[2].strip()
+        elif not line.strip():
+            flush(i)
+        else:
+            if size + len(line) > max_chars:
+                flush(i)
+            if start is None:
+                start = i
+            size += len(line) + 1
+    flush(len(rows) + 1)
+    return blocks

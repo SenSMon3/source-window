@@ -1,5 +1,5 @@
 import pytest
-from source_window.text import Source, lines
+from source_window.text import Source, lines, split
 
 
 def test_offsets():
@@ -13,3 +13,21 @@ def test_offsets():
 def test_invalid_range(bounds):
     with pytest.raises(ValueError):
         Source("a", "a\nb\nc").excerpt(*bounds)
+
+
+def test_nested_headings():
+    doc = Source("guide.md", "# Guide\n\n## Tax\nLine one\nLine two\n\n## Billing\nLine three")
+    blocks = split(doc.text)
+    assert [(p.heading, p.start, p.end) for p in blocks] == [
+        ("Guide / Tax", 4, 5),
+        ("Guide / Billing", 8, 8),
+    ]
+    for p in blocks:
+        assert doc.excerpt(p.start, p.end) == p.text
+
+
+def test_budget_keeps_long_line_intact():
+    assert [p.text for p in split("abcdef\n12\n34", 5)] == ["abcdef", "12\n34"]
+    assert not split("# Title only")
+    with pytest.raises(ValueError):
+        split("text", 0)
