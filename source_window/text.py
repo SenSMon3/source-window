@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from dataclasses import dataclass
 from hashlib import sha256
 
@@ -75,3 +76,17 @@ def split(text: str, max_chars: int = 640) -> list[Passage]:
             size += len(line) + 1
     flush(len(rows) + 1)
     return blocks
+
+
+_WORDS = re.compile(r"[\u3400-\u9fff]+|[^\W_\u3400-\u9fff]+")
+
+
+def terms(value: str) -> list[str]:
+    """Use the same transform at search and index time."""
+    result = []
+    for word in _WORDS.findall(unicodedata.normalize("NFKC", value).casefold()):
+        if len(word) > 1 and "\u3400" <= word[0] <= "\u9fff":
+            result.extend(word[n : n + 2] for n in range(len(word) - 1))
+        else:
+            result.append(word)
+    return result

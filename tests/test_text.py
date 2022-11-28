@@ -1,5 +1,5 @@
 import pytest
-from source_window.text import Source, lines, split
+from source_window.text import Source, lines, split, terms
 
 
 def test_offsets():
@@ -31,3 +31,8 @@ def test_budget_keeps_long_line_intact():
     assert not split("# Title only")
     with pytest.raises(ValueError):
         split("text", 0)
+
+
+def test_unicode():
+    assert terms("Ｐａｙ_１２退款时间") == ["pay", "12", "退款", "款时", "时间"]
+    assert terms("x OR * ' \"") == ["x", "or"]
