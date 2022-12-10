@@ -1,5 +1,5 @@
 import pytest
-from source_window.text import Source, lines, split, terms
+from source_window.text import Source, lines, load_folder, split, terms
 
 
 def test_offsets():
@@ -36,3 +36,23 @@ def test_budget_keeps_long_line_intact():
 def test_unicode():
     assert terms("Ｐａｙ_１２退款时间") == ["pay", "12", "退款", "款时", "时间"]
     assert terms("x OR * ' \"") == ["x", "or"]
+
+
+def test_folder(tmp_path):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "a.MD").write_bytes(b"\xef\xbb\xbfA\r\nB")
+    (tmp_path / ".secret.md").write_text("skip")
+    (tmp_path / "media.jpg").write_bytes(b"123")
+    assert load_folder(tmp_path) == [Source("sub/a.MD", "A\nB")]
+    with pytest.raises(ValueError):
+        load_folder(tmp_path, byte_limit=2)
+    with pytest.raises(ValueError):
+        load_folder(tmp_path, total_limit=2)
+
+
+def test_no_docs(tmp_path):
+    with pytest.raises(ValueError):
+        load_folder(tmp_path)
+    (tmp_path / "binary.txt").write_bytes(b"data\x00")
+    with pytest.raises(ValueError):
+        load_folder(tmp_path)

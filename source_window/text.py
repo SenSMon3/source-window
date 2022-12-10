@@ -2,6 +2,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from hashlib import sha256
+from pathlib import Path
 
 
 def digest(value: str) -> str:
@@ -90,3 +91,34 @@ def terms(value: str) -> list[str]:
         else:
             result.append(word)
     return result
+
+
+def load_folder(
+    folder: Path, *, byte_limit: int = 2_000_000, total_limit: int = 32_000_000
+) -> list[Source]:
+    if not folder.is_dir() or folder.is_symlink():
+        raise ValueError("expected a document directory")
+    docs = []
+    used = 0
+    for path in sorted(folder.rglob("*")):
+        relative = path.relative_to(folder)
+        if path.suffix.lower() not in {".txt", ".md"} or not path.is_file():
+            continue
+        if any(i.startswith(".") for i in relative.parts):
+            continue
+        if path.is_symlink() or any(
+            p.is_symlink() for p in path.parents if p != folder and p.is_relative_to(folder)
+        ):
+            continue
+        with path.open("rb") as f:
+            raw = f.read(byte_limit + 1)
+        used += len(raw)
+        if len(raw) > byte_limit or used > total_limit:
+            raise ValueError("collection exceeds size limit")
+        text = raw.decode("utf-8-sig")
+        if "\x00" in text:
+            raise ValueError(f"binary document: {relative}")
+        docs.append(Source(relative.as_posix(), "\n".join(lines(text))))
+    if not docs:
+        raise ValueError("no .md or .txt files found")
+    return docs
