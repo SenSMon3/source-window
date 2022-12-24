@@ -51,3 +51,19 @@ def test_atomicity():
             s.publish([Source("a", "after"), Source("b", "bad")])
         assert s.resolve() == first and s.source("a").text == "before"
         assert s.db.execute("select count(*) from documents").fetchone()[0] == 1
+
+
+def test_diff_and_restore():
+    with Store(":memory:") as s:
+        a = s.publish([Source("x", "1"), Source("gone", "2")])
+        b = s.publish([Source("x", "3"), Source("new", "2")])
+        assert s.diff(a) == dict(added=["new"], removed=["gone"], edited=["x"])
+        s.checkout(a)
+        assert s.history() == [
+            dict(id=b, current=0, documents=2),
+            dict(id=a, current=1, documents=2),
+        ]
+        assert s.source("x").text == "1"
+        with pytest.raises(LookupError):
+            s.checkout("missing")
+        assert s.resolve() == a
