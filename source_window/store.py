@@ -1,5 +1,6 @@
 import json
-from pathlib import PurePosixPath
+import sqlite3
+from pathlib import Path, PurePosixPath
 
 from .text import Source, digest
 
@@ -28,3 +29,81 @@ def manifest(docs: list[Source]) -> dict[str, str]:
 
 def revision_id(records: dict[str, str]) -> str:
     return digest(json.dumps(records, sort_keys=True, separators=(",", ":")))[:20]
+
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS documents(hash TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS revisions(id TEXT PRIMARY KEY, manifest TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS entries(
+    revision TEXT NOT NULL REFERENCES revisions(id),
+    path TEXT NOT NULL,
+    hash TEXT NOT NULL REFERENCES documents(hash),
+    PRIMARY KEY(revision, path)
+);
+CREATE TABLE IF NOT EXISTS active(
+    pin INTEGER PRIMARY KEY CHECK(pin=1), revision TEXT NOT NULL REFERENCES revisions(id)
+);
+"""
+
+
+class Store:
+    def __init__(self, path: Path | str):
+        self.db = sqlite3.connect(path, timeout=10)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript(_SCHEMA)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.db.close()
+
+    def _point(self, rev: str):
+        self.db.execute("INSERT OR REPLACE INTO active VALUES (1,?)", (rev,))
+
+    def publish(self, docs: list[Source]) -> str:
+        records = manifest(docs)
+        rev = revision_id(records)
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            existing = self.db.execute(
+                "SELECT manifest FROM revisions WHERE id=?", (rev,)
+            ).fetchone()
+            if existing:
+                if json.loads(existing[0]) != records:
+                    raise RuntimeError("revision collision")
+            else:
+                self.db.execute(
+                    "INSERT INTO revisions VALUES (?,?)",
+                    (rev, json.dumps(records, sort_keys=True)),
+                )
+                for doc in docs:
+                    self.db.execute(
+                        "INSERT OR IGNORE INTO documents VALUES (?,?)", (doc.key, doc.text)
+                    )
+                    self.db.execute(
+                        "INSERT INTO entries VALUES (?,?,?)", (rev, doc.path, doc.key)
+                    )
+            self._point(rev)
+        return rev
+
+    def resolve(self, rev: str | None = None) -> str:
+        if rev is None:
+            row = self.db.execute("SELECT revision FROM active").fetchone()
+        else:
+            row = self.db.execute("SELECT id FROM revisions WHERE id=?", (rev,)).fetchone()
+        if not row:
+            raise LookupError("unknown or missing revision")
+        return row[0]
+
+    def source(self, path: str, rev: str | None = None) -> Source:
+        row = self.db.execute(
+            """SELECT d.body FROM entries AS e JOIN documents AS d ON d.hash=e.hash
+                    WHERE e.revision=? AND e.path=?""",
+            (self.resolve(rev), path),
+        ).fetchone()
+        if not row:
+            raise LookupError("unknown source")
+        return Source(path, row[0])

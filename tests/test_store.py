@@ -1,5 +1,5 @@
 import pytest
-from source_window.store import manifest, revision_id
+from source_window.store import Store, manifest, revision_id
 from source_window.text import Source
 
 
@@ -20,3 +20,34 @@ def test_duplicate():
         manifest([Source("a", "x"), Source("a", "y")])
     with pytest.raises(ValueError):
         manifest([])
+
+
+def test_storage(tmp_path):
+    db = tmp_path / "index.sqlite"
+    with Store(db) as s:
+        with pytest.raises(LookupError):
+            s.resolve()
+        a = Source("a.txt", "hello")
+        rev = s.publish([a])
+        assert s.publish([a]) == rev
+        now = s.publish([a, Source("b.txt", "hello")])
+        assert s.db.execute("select count(*) from documents").fetchone()[0] == 1
+    with Store(db) as s:
+        assert s.resolve() == now
+        assert s.source("a.txt", rev) == a
+        with pytest.raises(LookupError):
+            s.source("b.txt", rev)
+
+
+def test_atomicity():
+    with Store(":memory:") as s:
+        first = s.publish([Source("a", "before")])
+        s.db.execute(
+            "CREATE TRIGGER bad BEFORE INSERT ON entries WHEN new.path='b' BEGIN SELECT RAISE(ABORT, 'failed'); END"
+        )
+        import sqlite3
+
+        with pytest.raises(sqlite3.IntegrityError):
+            s.publish([Source("a", "after"), Source("b", "bad")])
+        assert s.resolve() == first and s.source("a").text == "before"
+        assert s.db.execute("select count(*) from documents").fetchone()[0] == 1
