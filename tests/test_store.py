@@ -1,5 +1,5 @@
 import pytest
-from source_window.store import Store, manifest, revision_id
+from source_window.store import Store, manifest, revision_id, table_name
 from source_window.text import Source
 
 
@@ -67,3 +67,12 @@ def test_diff_and_restore():
         with pytest.raises(LookupError):
             s.checkout("missing")
         assert s.resolve() == a
+
+
+def test_separate_postings():
+    with Store(":memory:") as s:
+        r = s.publish([Source("a.md", "# Intro\n\nSummer wind\n\nWinter rain")])
+        s.publish([Source("a.md", "No seasons here")])
+        assert s.db.execute(f"SELECT count(*) FROM {table_name(r)}").fetchone()[0] == 2
+    with pytest.raises(ValueError):
+        table_name("foo;drop table documents")
