@@ -107,3 +107,30 @@ class Store:
         if not row:
             raise LookupError("unknown source")
         return Source(path, row[0])
+
+    def history(self) -> list[dict]:
+        rows = self.db.execute("""SELECT r.id, r.id=a.revision AS current, count(*) AS documents
+            FROM revisions r JOIN entries e ON e.revision=r.id CROSS JOIN active a
+            GROUP BY r.id ORDER BY r.rowid DESC""")
+        return [dict(r) for r in rows]
+
+    def checkout(self, rev: str) -> str:
+        with self.db:
+            self._point(self.resolve(rev))
+        return rev
+
+    def files(self, rev: str | None = None) -> dict[str, str]:
+        return dict(
+            self.db.execute(
+                "SELECT path,hash FROM entries WHERE revision=? ORDER BY path",
+                (self.resolve(rev),),
+            )
+        )
+
+    def diff(self, before: str, after: str | None = None) -> dict[str, list[str]]:
+        a, b = self.files(before), self.files(after)
+        return {
+            "added": sorted(b.keys() - a.keys()),
+            "removed": sorted(a.keys() - b.keys()),
+            "edited": sorted(p for p in a.keys() & b.keys() if a[p] != b[p]),
+        }
