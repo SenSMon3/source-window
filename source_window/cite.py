@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .store import Hit, Store
+from .text import lines
 
 
 @dataclass(frozen=True)
@@ -31,3 +32,32 @@ def verify(s: Store, c: Citation) -> bool:
         )
     except (ValueError, LookupError):
         return False
+
+
+@dataclass(frozen=True)
+class Check:
+    status: str
+    target: str
+    matches: tuple[Citation, ...] = ()
+
+
+def inspect(s: Store, c: Citation, target: str | None = None) -> Check:
+    """Report literal line changes. No fuzzy match can approve a quote."""
+    rev = s.resolve(target)
+    if not verify(s, c):
+        return Check("invalid", rev)
+    try:
+        doc = s.source(c.path, rev)
+    except LookupError:
+        return Check("removed", rev)
+    if verify(s, replace(c, revision=rev)):
+        return Check("unchanged", rev, (replace(c, revision=rev),))
+    rows = lines(doc.text)
+    needle = lines(c.quote)
+    found = tuple(
+        Citation(rev, c.path, n + 1, n + len(needle), c.quote)
+        for n, value in enumerate(rows)
+        if value == needle[0] and rows[n : n + len(needle)] == needle
+    )
+    state = "changed" if not found else "moved" if len(found) == 1 else "ambiguous"
+    return Check(state, rev, found)

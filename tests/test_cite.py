@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 import pytest
-from source_window.cite import cite, verify
+from source_window.cite import cite, inspect, verify
 from source_window.store import Store, search
 from source_window.text import Source
 
@@ -25,3 +25,29 @@ def test_exact(lib):
         cite(lib, h, 1, 3)
     with pytest.raises(ValueError):
         cite(lib, replace(h, text="wrong"))
+
+
+@pytest.mark.parametrize(
+    "text,state",
+    [
+        ("# Policy\n\nAllow 7 days.", "unchanged"),
+        ("Allow 7 days.", "moved"),
+        ("Allow 8 days.", "changed"),
+        ("Allow 7 days.\nAllow 7 days.", "ambiguous"),
+        ("Do not: Allow 7 days.", "changed"),
+    ],
+)
+def test_drift(lib, text, state):
+    c = cite(lib, search(lib, "receipt")[0], 3, 3)
+    lib.publish([Source(c.path, text)])
+    check = inspect(lib, c)
+    assert check.status == state
+    assert all(verify(lib, x) for x in check.matches)
+    assert inspect(lib, replace(c, quote="bad")).status == "invalid"
+
+
+def test_multiline(lib):
+    c = cite(lib, search(lib, "receipt")[0])
+    lib.publish([Source(c.path, "# Rules\n\n" + c.quote)])
+    assert inspect(lib, c).matches[0].start == 3
+    assert inspect(lib, c).matches[0].end == 4
