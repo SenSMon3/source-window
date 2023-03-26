@@ -61,3 +61,18 @@ def inspect(s: Store, c: Citation, target: str | None = None) -> Check:
     )
     state = "changed" if not found else "moved" if len(found) == 1 else "ambiguous"
     return Check(state, rev, found)
+
+
+def follow_rename(s: Store, c: Citation, target: str | None = None) -> Check:
+    result = inspect(s, c, target)
+    if result.status != "removed":
+        return result
+    source_key = s.source(c.path, c.revision).key
+    matches = tuple(
+        replace(c, path=path, revision=result.target)
+        for path, key in s.files(result.target).items()
+        if key == source_key
+    )
+    if not matches:
+        return result
+    return Check("renamed" if len(matches) == 1 else "ambiguous", result.target, matches)
