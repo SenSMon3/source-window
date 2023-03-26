@@ -1,8 +1,9 @@
 import json
+import re
 import sqlite3
 from pathlib import Path, PurePosixPath
 
-from .text import Source, digest
+from .text import Source, digest, split, terms
 
 
 def manifest(docs: list[Source]) -> dict[str, str]:
@@ -86,6 +87,7 @@ class Store:
                     self.db.execute(
                         "INSERT INTO entries VALUES (?,?,?)", (rev, doc.path, doc.key)
                     )
+                self._index(rev, docs)
             self._point(rev)
         return rev
 
@@ -134,3 +136,30 @@ class Store:
             "removed": sorted(a.keys() - b.keys()),
             "edited": sorted(p for p in a.keys() & b.keys() if a[p] != b[p]),
         }
+
+    def _index(self, rev: str, docs: list[Source]):
+        table = table_name(rev)
+        self.db.execute(f"""CREATE VIRTUAL TABLE {table} USING fts5(
+            title, content, path UNINDEXED, start UNINDEXED, end UNINDEXED,
+            heading UNINDEXED, raw UNINDEXED)""")
+
+        def rows():
+            for doc in sorted(docs, key=lambda d: d.path):
+                for p in split(doc.text):
+                    yield (
+                        " ".join(terms(p.heading)),
+                        " ".join(terms(p.text)),
+                        doc.path,
+                        p.start,
+                        p.end,
+                        p.heading,
+                        p.text,
+                    )
+
+        self.db.executemany(f"INSERT INTO {table} VALUES (?,?,?,?,?,?,?)", rows())
+
+
+def table_name(rev: str) -> str:
+    if not re.fullmatch("[a-f0-9]{20}", rev):
+        raise ValueError("invalid revision")
+    return "fts_" + rev
