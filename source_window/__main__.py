@@ -20,6 +20,13 @@ def run(s: Store, a):
         return s.diff(a.before, a.after)
     if a.command == "search":
         return [asdict(cite(s, h)) for h in search(s, a.query, rev=a.revision, limit=a.limit)]
+    if a.command == "check":
+        from .cite import Citation, follow_rename
+
+        data = json.loads(a.file.read_text(encoding="utf-8-sig"))
+        if not isinstance(data, list):
+            raise ValueError("expected an array of citations")
+        return [asdict(follow_rename(s, Citation(**item), a.revision)) for item in data]
 
 
 def parser():
@@ -36,6 +43,9 @@ def parser():
     q.add_argument("query")
     q.add_argument("--revision")
     q.add_argument("--limit", type=int, default=5)
+    check = sub.add_parser("check")
+    check.add_argument("file", type=Path)
+    check.add_argument("--revision")
     return p
 
 
