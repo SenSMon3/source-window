@@ -1,6 +1,7 @@
 import json
 import re
 import sqlite3
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from .text import Source, digest, split, terms
@@ -163,3 +164,36 @@ def table_name(rev: str) -> str:
     if not re.fullmatch("[a-f0-9]{20}", rev):
         raise ValueError("invalid revision")
     return "fts_" + rev
+
+
+@dataclass(frozen=True)
+class Hit:
+    revision: str
+    path: str
+    start: int
+    end: int
+    heading: str
+    text: str
+
+
+def hit(rev: str, row) -> Hit:
+    return Hit(rev, row["path"], row["start"], row["end"], row["heading"], row["raw"])
+
+
+def search(store: Store, query: str, *, rev: str | None = None, limit: int = 5) -> list[Hit]:
+    rev = store.resolve(rev)
+    if not 1 <= limit <= 100:
+        raise ValueError("limit must be 1..100")
+    if len(query) > 2048:
+        raise ValueError("query too long")
+    words = list(dict.fromkeys(terms(query)))[:64]
+    if not words:
+        return []
+    table = table_name(rev)
+    expr = " OR ".join('"' + w + '"' for w in words)
+    rows = store.db.execute(
+        f"""SELECT path,start,end,heading,raw FROM {table}
+        WHERE {table} MATCH ? ORDER BY bm25({table},1.3,1), path,start LIMIT ?""",
+        (expr, limit),
+    )
+    return [hit(rev, r) for r in rows]

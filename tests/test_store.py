@@ -1,5 +1,5 @@
 import pytest
-from source_window.store import Store, manifest, revision_id, table_name
+from source_window.store import Store, manifest, revision_id, search, table_name
 from source_window.text import Source
 
 
@@ -76,3 +76,25 @@ def test_separate_postings():
         assert s.db.execute(f"SELECT count(*) FROM {table_name(r)}").fetchone()[0] == 2
     with pytest.raises(ValueError):
         table_name("foo;drop table documents")
+
+
+def test_stable_old_hits():
+    with Store(":memory:") as s:
+        a = s.publish([Source("a", "invoice\n\nlate fee"), Source("b", "late fee")])
+        hits = search(s, "late fee")
+        assert [(h.path, h.start) for h in hits] == [("a", 3), ("b", 1)]
+        s.publish([Source("c", "invoice\n\nchange")])
+        assert search(s, "late fee") == []
+        assert search(s, "late fee", rev=a) == hits
+
+
+def test_fts_query_is_data():
+    with Store(":memory:") as s:
+        s.publish([Source("guide", "# 售后\n退款期限为七天。")])
+        assert search(s, '退款* OR "X" (')[0].text == "退款期限为七天。"
+        assert search(s, "售后")[0].heading == "售后"
+        assert not search(s, "()***")
+        with pytest.raises(ValueError):
+            search(s, "a", limit=0)
+        with pytest.raises(ValueError):
+            search(s, "x" * 2049)
