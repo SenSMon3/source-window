@@ -1,4 +1,10 @@
+import json
+from dataclasses import dataclass
 from math import isfinite, sqrt
+from typing import Protocol
+
+from .store import Hit, Store, hit, table_name
+from .text import digest
 
 Vector = tuple[float, ...]
 
@@ -16,3 +22,62 @@ def cosine(a: Vector, b: Vector) -> float:
     if len(a) != len(b):
         raise ValueError("embedding width changed")
     return sum(x * y for x, y in zip(a, b, strict=True))
+
+
+class Encoder(Protocol):
+    key: str
+
+    def encode(self, texts: list[str]) -> list[list[float]]: ...
+
+
+@dataclass(frozen=True)
+class Prepared:
+    revision: str
+    model: str
+    passages: int
+    unique: int
+    computed: int
+
+
+def passages(s: Store, rev: str) -> list[Hit]:
+    return [
+        hit(rev, r)
+        for r in s.db.execute(f"SELECT * FROM {table_name(rev)} ORDER BY path,start")
+    ]
+
+
+def input_text(p: Hit) -> str:
+    return f"{p.heading}\n{p.text}".strip()
+
+
+def cache(s: Store, model: str) -> dict[str, Vector]:
+    s.db.execute("""CREATE TABLE IF NOT EXISTS vectors(
+        model TEXT NOT NULL, fingerprint TEXT NOT NULL, data TEXT NOT NULL,
+        PRIMARY KEY(model,fingerprint))""")
+    return {
+        k: tuple(json.loads(v))
+        for k, v in s.db.execute("SELECT fingerprint,data FROM vectors WHERE model=?", (model,))
+    }
+
+
+def prepare(s: Store, client: Encoder, rev: str | None = None, batch: int = 16) -> Prepared:
+    if not 1 <= batch <= 128:
+        raise ValueError("batch must be 1..128")
+    rev = s.resolve(rev)
+    rows = passages(s, rev)
+    texts = list(dict.fromkeys(input_text(p) for p in rows))
+    known = cache(s, client.key)
+    missing = [x for x in texts if digest(x) not in known]
+    pending = []
+    width = len(next(iter(known.values()), ()))
+    for n in range(0, len(missing), batch):
+        group = missing[n : n + batch]
+        for text, raw in zip(group, client.encode(group), strict=True):
+            value = unit(raw)
+            if width and len(value) != width:
+                raise ValueError("embedding width changed")
+            width = len(value)
+            pending.append((client.key, digest(text), json.dumps(value)))
+    with s.db:
+        s.db.executemany("INSERT OR IGNORE INTO vectors VALUES(?,?,?)", pending)
+    return Prepared(rev, client.key, len(rows), len(texts), len(pending))
