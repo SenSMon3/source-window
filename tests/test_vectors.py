@@ -1,7 +1,7 @@
 import pytest
 from source_window.store import Store
 from source_window.text import Source
-from source_window.vectors import cache, cosine, prepare, unit
+from source_window.vectors import cache, cosine, nearest, prepare, unit
 
 
 @pytest.mark.parametrize(
@@ -50,3 +50,19 @@ def test_bad_batch(db, result):
     with pytest.raises(ValueError):
         prepare(db, f)
     assert cache(db, f.key) == {}
+
+
+def test_nearest(db):
+    f = Fake()
+    with pytest.raises(RuntimeError):
+        nearest(db, f, "fruit")
+    prepare(db, f)
+    assert [h.path for h, v in nearest(db, f, "fruit")] == ["a", "b"]
+    assert [h.text for h, v in nearest(db, f, "other")] == ["train"]
+    db.publish([Source("z", "lime")])
+    with pytest.raises(RuntimeError):
+        nearest(db, f, "fruit")
+    with pytest.raises(ValueError):
+        nearest(db, f, "fruit", min_cosine=1.5)
+    with pytest.raises(ValueError):
+        nearest(db, f, "")
