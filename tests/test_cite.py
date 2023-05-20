@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 import pytest
-from source_window.cite import cite, inspect, verify
+from source_window.cite import cite, follow_rename, inspect, verify
 from source_window.store import Store, search
 from source_window.text import Source
 
@@ -51,3 +51,15 @@ def test_multiline(lib):
     lib.publish([Source(c.path, "# Rules\n\n" + c.quote)])
     assert inspect(lib, c).matches[0].start == 3
     assert inspect(lib, c).matches[0].end == 4
+
+
+def test_exact_rename_only(lib):
+    c = cite(lib, search(lib, "receipt")[0])
+    body = lib.source(c.path).text
+    lib.publish([Source("new", body)])
+    assert inspect(lib, c).status == "removed"
+    assert follow_rename(lib, c).status == "renamed"
+    lib.publish([Source("new", body), Source("copy", body)])
+    assert follow_rename(lib, c).status == "ambiguous"
+    lib.publish([Source("new", body + "edit")])
+    assert follow_rename(lib, c).status == "removed"
