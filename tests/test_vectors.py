@@ -1,7 +1,7 @@
 import pytest
-from source_window.store import Store
+from source_window.store import Store, search
 from source_window.text import Source
-from source_window.vectors import cache, cosine, nearest, prepare, unit
+from source_window.vectors import cache, cosine, fuse, nearest, prepare, retrieve, unit
 
 
 @pytest.mark.parametrize(
@@ -66,3 +66,24 @@ def test_nearest(db):
         nearest(db, f, "fruit", min_cosine=1.5)
     with pytest.raises(ValueError):
         nearest(db, f, "")
+
+
+def test_fusion(db):
+    a, b = search(db, "apple")
+    c = search(db, "train")[0]
+    top = fuse([a, b], [(c, 1), (b, 0.9)])[0]
+    assert (top.passage, top.lexical, top.dense) == (b, 2, 2)
+    assert top.score == pytest.approx(2 / 22)
+    db.publish([Source("d", "train")])
+    with pytest.raises(ValueError):
+        fuse([a], [(search(db, "train")[0], 0.1)])
+    with pytest.raises(ValueError):
+        fuse([], [], k=0)
+
+
+def test_retrieve(db):
+    f = Fake()
+    assert not retrieve(db, "fruit")
+    prepare(db, f)
+    assert retrieve(db, "fruit", client=f)[0].passage.text == "apple"
+    assert retrieve(db, "apple", client=f)[0].dense == 1
