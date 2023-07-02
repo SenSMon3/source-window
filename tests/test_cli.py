@@ -21,3 +21,19 @@ def test_commands(tmp_path, capsys):
     assert cli("search", "early", "--revision", b)[0]["start"] == 1
     with pytest.raises(SystemExit):
         cli("checkout", "missing")
+
+
+def test_saved(tmp_path, capsys):
+    for args in (
+        ["index", str(tmp_path)],
+        ["search", "tax"],
+        ["check", str(tmp_path / "old.json")],
+    ):
+        if args[0] == "index":
+            (tmp_path / "terms.md").write_text("Tax receipt")
+        main(["--db", str(tmp_path / "db"), *args])
+        data = capsys.readouterr().out
+        if args[0] == "search":
+            (tmp_path / "old.json").write_text(data)
+        if args[0] == "check":
+            assert json.loads(data)[0]["status"] == "unchanged"
