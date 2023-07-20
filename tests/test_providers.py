@@ -4,6 +4,7 @@ import httpx
 import pytest
 from source_window.http import ProviderError, base_url, call
 from source_window.embeddings import Embeddings
+from source_window.provider import Selector
 
 
 def reject(status, content):
@@ -108,3 +109,38 @@ def test_ordered_vectors_and_incomplete_batches():
     ):
         with pytest.raises(ProviderError):
             client.encode(["one", "two"])
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        '{"choice":"L1","quote":"lie"}',
+        '{"choice":"L1","choice":"L2"}',
+        "[]",
+        "bad",
+        '{"choice":1}',
+    ],
+)
+def test_strict_selection(value, monkeypatch):
+    monkeypatch.delenv("SOURCE_WINDOW_TOKEN", raising=False)
+    payload = json.dumps({"choices": [{"message": {"content": value}}]}).encode()
+    with pytest.raises(ProviderError):
+        Selector(transport=reject(200, payload)).choose("hello", {"L1": "hi"})
+
+
+def test_selection(monkeypatch):
+    monkeypatch.delenv("SOURCE_WINDOW_TOKEN", raising=False)
+
+    def serve(req):
+        assert req.url.path == "/v1/chat/completions" and not req.headers.get("authorization")
+        data = json.loads(req.content)
+        assert "response_format" not in data
+        system, user = data["messages"]
+        assert system["role"] == "system"
+        assert json.loads(system["content"].split("Allowed labels: ")[1]) == ["L1", "NONE"]
+        assert json.loads(user["content"]) == {"question": "hello", "lines": {"L1": "hi"}}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"choice":"L1"}'}}]}
+        )
+
+    assert Selector(transport=httpx.MockTransport(serve)).choose("hello", {"L1": "hi"}) == "L1"
