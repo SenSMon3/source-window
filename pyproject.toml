@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "source-window"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Look up exact quotes and check what happened to them after a document edit."
+dependencies = ["httpx>=0.24,<0.25"]
+
+[project.scripts]
+source-window = "source_window.__main__:main"
+
+[project.optional-dependencies]
+server = ["fastapi>=0.100,<0.101","uvicorn>=0.23,<0.24","pydantic>=2.0,<2.1"]
+dev = ["pytest>=7.4,<8","ruff>=0.0.277,<0.1"]
+
+[tool.setuptools]
+packages = ["source_window"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+select = ["E4", "E7", "E9", "F"]
+line-length = 96
+target-version = "py311"
