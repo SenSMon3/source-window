@@ -33,6 +33,17 @@ def run(s: Store, a):
 
         client = Embeddings(a.model, a.base, version=a.model_version)
         return asdict(prepare(s, client, a.revision))
+    if a.command == "ask":
+        from .answers import answer
+        from .embeddings import Embeddings
+        from .provider import Selector
+
+        client = (
+            Embeddings(a.embed_model, a.embed_url, version=a.embed_version)
+            if a.embed_model else None
+        )
+        selector = Selector(a.model, a.chat_url) if a.chat_url else None
+        return asdict(answer(s, a.query, rev=a.revision, client=client, selector=selector))
 
 
 def parser():
@@ -57,6 +68,14 @@ def parser():
     embed.add_argument("--model", required=True)
     embed.add_argument("--model-version")
     embed.add_argument("--base", default="http://127.0.0.1:8000/v1")
+    ask = sub.add_parser("ask")
+    ask.add_argument("query")
+    ask.add_argument("--revision")
+    ask.add_argument("--embed-model")
+    ask.add_argument("--embed-version")
+    ask.add_argument("--embed-url", default="http://127.0.0.1:8000/v1")
+    ask.add_argument("--chat-url")
+    ask.add_argument("--model", default="local-chat")
     return p
 
 
