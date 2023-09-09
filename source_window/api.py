@@ -1,0 +1,51 @@
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+from .http import ProviderError
+from .store import Store
+from .vectors import retrieve
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class Query(Input):
+    query: str = Field(min_length=1, max_length=2048)
+    revision: str | None = Field(None, max_length=20)
+
+
+def create_app(path: Path | str, *, encoder=None, selector=None):
+    app = FastAPI(title="Source Window", docs_url=None, redoc_url=None)
+
+    @app.exception_handler(LookupError)
+    def lookup(request: Request, exc):
+        return JSONResponse({"error": "unknown revision or document"}, 404)
+
+    @app.exception_handler(ProviderError)
+    def provider_error(request: Request, exc):
+        return JSONResponse({"error": "invalid or unavailable model response"}, 502)
+
+    @app.exception_handler(RuntimeError)
+    def not_ready(request: Request, exc):
+        return JSONResponse({"error": "embedding index unavailable"}, 503)
+
+    @app.exception_handler(ValueError)
+    def invalid(request: Request, exc):
+        return JSONResponse({"error": "invalid input"}, 422)
+
+    @app.get("/v1/revisions")
+    def history():
+        with Store(path) as s:
+            return s.history()
+
+    @app.post("/v1/search")
+    def ranked(q: Query):
+        with Store(path) as s:
+            rev = s.resolve(q.revision)
+            return {"revision": rev, "hits": retrieve(s, q.query, rev=rev, client=encoder)}
+
+    return app
