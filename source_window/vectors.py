@@ -81,3 +81,34 @@ def prepare(s: Store, client: Encoder, rev: str | None = None, batch: int = 16) 
     with s.db:
         s.db.executemany("INSERT OR IGNORE INTO vectors VALUES(?,?,?)", pending)
     return Prepared(rev, client.key, len(rows), len(texts), len(pending))
+
+
+def nearest(
+    s: Store,
+    client: Encoder,
+    query: str,
+    *,
+    rev: str | None = None,
+    limit: int = 5,
+    min_cosine: float = 0.4,
+) -> list[tuple[Hit, float]]:
+    if not 1 <= limit <= 100 or not -1 <= min_cosine <= 1:
+        raise ValueError("invalid search bounds")
+    if not query.strip() or len(query) > 2048:
+        raise ValueError("expected a short query")
+    rev = s.resolve(rev)
+    known = cache(s, client.key)
+    rows = passages(s, rev)
+    keys = [digest(input_text(p)) for p in rows]
+    if any(k not in known for k in keys):
+        raise RuntimeError("run embed for this revision and model first")
+    if not keys:
+        return []
+    values = client.encode([query])
+    if len(values) != 1:
+        raise ValueError("expected one query embedding")
+    q = unit(values[0])
+    scores = [(p, cosine(q, known[k])) for p, k in zip(rows, keys, strict=True)]
+    return sorted(
+        (x for x in scores if x[1] >= min_cosine), key=lambda t: (-t[1], t[0].path, t[0].start)
+    )[:limit]
