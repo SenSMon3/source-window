@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from source_window.api import create_app
+from source_window.http import ProviderError
 from source_window.store import Store
 from source_window.text import Source
 
@@ -25,3 +26,23 @@ def test_read(data):
         )
         assert c.post("/v1/search", json={"query": "x", "base": "other"}).status_code == 422
         assert c.post("/v1/index", json={}).status_code == 404
+
+
+def test_answers(data):
+    path, rev = data
+    with TestClient(create_app(path)) as c:
+        assert (
+            c.post("/v1/answer", json={"query": "hold"})
+            .json()["citation"]["quote"]
+            .endswith("four days.")
+        )
+        assert c.post("/v1/answer", json={"query": "  "}).status_code == 422
+        assert c.post("/v1/answer", json={"query": "moon"}).json()["status"] == "no_match"
+
+    class Broken:
+        def choose(self, *args):
+            raise ProviderError("private response")
+
+    with TestClient(create_app(path, selector=Broken())) as c:
+        res = c.post("/v1/answer", json={"query": "hold", "revision": rev})
+        assert res.status_code == 502 and "private" not in res.text

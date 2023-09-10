@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from .answers import answer
 from .http import ProviderError
 from .store import Store
 from .vectors import retrieve
@@ -47,5 +48,10 @@ def create_app(path: Path | str, *, encoder=None, selector=None):
         with Store(path) as s:
             rev = s.resolve(q.revision)
             return {"revision": rev, "hits": retrieve(s, q.query, rev=rev, client=encoder)}
+
+    @app.post("/v1/answer")
+    def ask(q: Query):
+        with Store(path) as s:
+            return answer(s, q.query, rev=q.revision, client=encoder, selector=selector)
 
     return app
