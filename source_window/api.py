@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .answers import answer
+from .cite import Citation, follow_rename
 from .http import ProviderError
 from .store import Store
 from .vectors import retrieve
@@ -54,4 +55,22 @@ def create_app(path: Path | str, *, encoder=None, selector=None):
         with Store(path) as s:
             return answer(s, q.query, rev=q.revision, client=encoder, selector=selector)
 
+    @app.post("/v1/check")
+    def verify(c: CheckInput):
+        with Store(path) as s:
+            return follow_rename(s, Citation(**c.citation.model_dump()), c.target)
+
     return app
+
+
+class Quote(Input):
+    revision: str = Field(min_length=20, max_length=20)
+    path: str = Field(min_length=1, max_length=1024)
+    start: int = Field(ge=1)
+    end: int = Field(ge=1)
+    quote: str = Field(min_length=1, max_length=65536)
+
+
+class CheckInput(Input):
+    citation: Quote
+    target: str | None = Field(None, max_length=20)
