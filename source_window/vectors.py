@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from math import isfinite, sqrt
 from typing import Protocol
 
-from .store import Hit, Store, hit, table_name
+from .store import Hit, Store, hit, search, table_name
 from .text import digest
 
 Vector = tuple[float, ...]
@@ -112,3 +112,54 @@ def nearest(
     return sorted(
         (x for x in scores if x[1] >= min_cosine), key=lambda t: (-t[1], t[0].path, t[0].start)
     )[:limit]
+
+
+@dataclass(frozen=True)
+class Rank:
+    passage: Hit
+    lexical: int | None
+    dense: int | None
+    similarity: float | None
+    score: float
+
+
+def fuse(words: list[Hit], neighbors: list[tuple[Hit, float]], *, k: int = 20) -> list[Rank]:
+    if k < 1:
+        raise ValueError("k must be positive")
+    if len({p.revision for p in words} | {p.revision for p, _ in neighbors}) > 1:
+        raise ValueError("cannot mix snapshots")
+    left = {p: i for i, p in enumerate(words, 1)}
+    right = {p: i for i, (p, _) in enumerate(neighbors, 1)}
+    cosine_by_hit = dict(neighbors)
+    ranks = [
+        Rank(
+            p,
+            left.get(p),
+            right.get(p),
+            cosine_by_hit.get(p),
+            sum(1 / (k + r[p]) for r in (left, right) if p in r),
+        )
+        for p in left.keys() | right.keys()
+    ]
+    return sorted(
+        ranks,
+        key=lambda row: (-row.score, row.lexical or 999, row.passage.path, row.passage.start),
+    )
+
+
+def retrieve(
+    s: Store,
+    q: str,
+    *,
+    rev: str | None = None,
+    client: Encoder | None = None,
+    limit: int = 5,
+    min_cosine: float = 0.4,
+) -> list[Rank]:
+    if not 1 <= limit <= 20:
+        raise ValueError("limit must be 1..20")
+    rev = s.resolve(rev)
+    depth = min(100, limit * 4)
+    words = search(s, q, rev=rev, limit=depth)
+    close = nearest(s, client, q, rev=rev, limit=depth, min_cosine=min_cosine) if client else []
+    return fuse(words, close)[:limit]
