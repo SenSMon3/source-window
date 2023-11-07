@@ -61,3 +61,17 @@ def test_check(data):
         )
         quote["start"] = True
         assert c.post("/v1/check", json={"citation": quote}).status_code == 422
+
+
+def test_settings(data, monkeypatch):
+    from source_window.api import factory
+
+    path, rev = data
+    for name in ("SOURCE_WINDOW_EMBED_MODEL", "SOURCE_WINDOW_CHAT_URL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("SOURCE_WINDOW_DB", str(path))
+    with TestClient(factory()) as c:
+        assert c.get("/v1/revisions").status_code == 200
+    monkeypatch.setenv("SOURCE_WINDOW_DB", str(path) + "x")
+    with pytest.raises(RuntimeError):
+        factory()
