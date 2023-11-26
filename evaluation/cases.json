@@ -1,0 +1,146 @@
+[
+  {
+    "bucket": "literal",
+    "query": "How long do refunds take to reach the original payment method?",
+    "path": "returns.md",
+    "line": 4
+  },
+  {
+    "bucket": "literal",
+    "query": "When does a password reset link expire?",
+    "path": "access.md",
+    "line": 9
+  },
+  {
+    "bucket": "literal",
+    "query": "When can I edit the delivery address?",
+    "path": "delivery.md",
+    "line": 4
+  },
+  {
+    "bucket": "literal",
+    "query": "How do I print a return label?",
+    "path": "returns.md",
+    "line": 9
+  },
+  {
+    "bucket": "literal",
+    "query": "What do three amber flashes mean?",
+    "path": "sensors.md",
+    "line": 4
+  },
+  {
+    "bucket": "literal",
+    "query": "When do seat reductions take effect?",
+    "path": "plans.md",
+    "line": 8
+  },
+  {
+    "bucket": "literal",
+    "query": "How can I download a ZIP archive?",
+    "path": "plans.md",
+    "line": 12
+  },
+  {
+    "bucket": "literal",
+    "query": "电子发票在哪里下载？",
+    "path": "regional.md",
+    "line": 8
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "I paid the bill twice. Which references should I send?",
+    "path": "billing.md",
+    "line": 8
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "My phone with the login app is gone. How can I get in?",
+    "path": "access.md",
+    "line": 4
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "The courier marked it as arrived but I can't find my package.",
+    "path": "delivery.md",
+    "line": 12
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "How long can I get my erased workspace back?",
+    "path": "privacy.md",
+    "line": 3
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "Do I lose access as soon as I end my membership?",
+    "path": "plans.md",
+    "line": 4
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "Where does the money go if I paid with a gift voucher?",
+    "path": "returns.md",
+    "line": 5
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "How do I disconnect a previously paired unit?",
+    "path": "sensors.md",
+    "line": 9
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "What photos should I take if my shipment arrived broken?",
+    "path": "returns.md",
+    "line": 14
+  },
+  {
+    "bucket": "cross",
+    "query": "退款到原支付方式需要多久？",
+    "path": "returns.md",
+    "line": 4
+  },
+  {
+    "bucket": "cross",
+    "query": "忘记密码后收到的重设链接几分钟过期？",
+    "path": "access.md",
+    "line": 9
+  },
+  {
+    "bucket": "cross",
+    "query": "设备黄灯闪三次是什么意思？",
+    "path": "sensors.md",
+    "line": 4
+  },
+  {
+    "bucket": "cross",
+    "query": "How do I change the company name on a Chinese electronic invoice?",
+    "path": "regional.md",
+    "line": 9
+  },
+  {
+    "bucket": "cross",
+    "query": "When do you dispatch a replacement after receiving the returned package?",
+    "path": "regional.md",
+    "line": 4
+  },
+  {
+    "bucket": "cross",
+    "query": "仓库打单之前能改收货地址吗？",
+    "path": "delivery.md",
+    "line": 4
+  },
+  {
+    "bucket": "cross",
+    "query": "扣了两次钱要提供哪些交易信息？",
+    "path": "billing.md",
+    "line": 8
+  },
+  {
+    "bucket": "cross",
+    "query": "取消订阅后还能继续使用到什么时候？",
+    "path": "plans.md",
+    "line": 4
+  }
+]
