@@ -98,3 +98,13 @@ def test_fts_query_is_data():
             search(s, "a", limit=0)
         with pytest.raises(ValueError):
             search(s, "x" * 2049)
+
+
+def test_question_scaffolding_is_not_evidence():
+    with Store(":memory:") as s:
+        s.publish(
+            [Source("a", "修改发票抬头需要先作废原发票。"), Source("b", "Where can I log in?")]
+        )
+        assert not search(s, "退款到原支付方式需要多久？")
+        assert not search(s, "Where can I buy headphones?")
+        assert search(s, "修改发票")[0].path == "a"
