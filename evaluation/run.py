@@ -50,6 +50,10 @@ def evaluate(s, client=None):
     if client:
         prepare(s, client)
         client = Memorized(client)
+        for offset in range(0, len(cases), 12):
+            questions = [item["query"] for item in cases[offset : offset + 12]]
+            for question, vector in zip(questions, client.encode(questions), strict=True):
+                client.memo[(question,)] = [vector]
     by = defaultdict(lambda: defaultdict(list))
     output = []
     for no, item in enumerate(cases, 1):
