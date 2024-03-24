@@ -1,0 +1,74 @@
+[
+  {
+    "bucket": "literal",
+    "query": "How many times can I use a recovery code?",
+    "path": "access.md",
+    "line": 5
+  },
+  {
+    "bucket": "literal",
+    "query": "What does a steady blue light mean?",
+    "path": "sensors.md",
+    "line": 5
+  },
+  {
+    "bucket": "literal",
+    "query": "Are deleted conversations included in the archive?",
+    "path": "plans.md",
+    "line": 13
+  },
+  {
+    "bucket": "literal",
+    "query": "Do I have to accept a transfer invitation?",
+    "path": "transfers.md",
+    "line": 4
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "How long will an authorization stay on my credit card?",
+    "path": "billing.md",
+    "line": 13
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "My return slip is several weeks old. Can I still use it?",
+    "path": "returns.md",
+    "line": 10
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "The tracking website still has no updates. How long should I wait?",
+    "path": "delivery.md",
+    "line": 8
+  },
+  {
+    "bucket": "paraphrase",
+    "query": "What details from my bank card should I avoid sharing?",
+    "path": "billing.md",
+    "line": 9
+  },
+  {
+    "bucket": "cross",
+    "query": "重发找回密码的链接之后，旧链接还有效么？",
+    "path": "access.md",
+    "line": 10
+  },
+  {
+    "bucket": "cross",
+    "query": "少买了几个账号，什么时候才会生效？",
+    "path": "plans.md",
+    "line": 8
+  },
+  {
+    "bucket": "cross",
+    "query": "怎么保存发票为 PDF 并修改地址？",
+    "path": "billing.md",
+    "line": 18
+  },
+  {
+    "bucket": "cross",
+    "query": "Where can I get the electronic invoice for a Chinese order?",
+    "path": "regional.md",
+    "line": 8
+  }
+]

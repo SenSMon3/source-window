@@ -43,10 +43,12 @@ class Memorized:
         return self.memo[key]
 
 
-def evaluate(s, client=None):
+def evaluate(s, client=None, dataset="cases"):
+    if dataset not in {"cases", "check"}:
+        raise ValueError("unknown evaluation set")
     docs = load_folder(ROOT / "examples" / "v2")
     rev = s.publish(docs)
-    cases = json.loads((ROOT / "evaluation" / "cases.json").read_text("utf-8"))
+    cases = json.loads((ROOT / "evaluation" / (dataset + ".json")).read_text("utf-8"))
     if client:
         prepare(s, client)
         client = Memorized(client)
@@ -81,12 +83,14 @@ def main():
     p.add_argument("--model")
     p.add_argument("--model-version")
     p.add_argument("--base", default="http://127.0.0.1:8000/v1")
+    p.add_argument("--set", choices=("cases", "check"), default="cases")
     p.add_argument("--db", default=":memory:")
     p.add_argument("--output", type=Path)
     a = p.parse_args()
     with Store(a.db) as s:
         encoder = Embeddings(a.model, a.base, version=a.model_version) if a.model else None
-        out = evaluate(s, encoder)
+        out = evaluate(s, encoder, a.set)
+        out["dataset"] = a.set
     if a.output:
         a.output.write_text(json.dumps(out, indent=2) + "\n", "utf8")
     print(json.dumps(out["summary"], indent=2))
