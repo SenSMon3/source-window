@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Source Window · Citation review</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="records.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="wordmark">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="2" y="6" width="22" height="24" rx="4" fill="#cbd9ff"/>
+        <rect x="8" y="2" width="22" height="24" rx="4" fill="#244bdc"/>
+        <path d="M13 8H25M13 13H21M13 18H23" stroke="white" stroke-width="2.4"/>
+      </svg>
+      Source Window
+    </div>
+    <a class="external" href="https://github.com/SenSMon3/source-window">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main class="wrap">
+  <section id="review">
+    <div class="lead">
+      <div>
+        <h1>Citation review</h1>
+        <p>Check six saved quotes against an updated support handbook.</p>
+      </div>
+      <div class="editions" title="Content IDs for the two sample revisions">
+        <span>v1 <code id="a"></code></span><span aria-hidden="true">→</span><span>v2 <code id="b"></code></span>
+      </div>
+    </div>
+    <div class="desk">
+      <aside aria-label="Examples">
+        <div class="section-label">Saved citations <span>06</span></div>
+        <div id="list"></div>
+        <select aria-label="Saved citation" id="mobile"></select>
+      </aside>
+      <article aria-live="polite">
+        <div class="question">
+          <div class="meta"><span class="key" id="index"></span><span class="status" id="state"></span></div>
+          <blockquote id="quote"></blockquote>
+          <div class="muted" id="reference"></div>
+        </div>
+        <div class="docs">
+          <section><h2><span class="rev">v1</span><span id="file-a"></span></h2><div id="before" class="text"></div></section>
+          <section><h2><span class="rev">v2</span><span id="file-b"></span></h2><div id="after" class="text"></div></section>
+        </div>
+        <div class="note">
+          <span class="circle" aria-hidden="true">i</span>
+          <div id="reason"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <footer>
+    <span>Offline sample · SQLite FTS5</span>
+    <a href="https://github.com/SenSMon3/source-window/tree/main/evaluation">Run the checks <span aria-hidden="true">↗</span></a>
+  </footer>
+</main>
+</body>
+</html>
