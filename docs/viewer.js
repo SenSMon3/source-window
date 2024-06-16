@@ -44,6 +44,18 @@ function render() {
   paint("after",x.after,x.matches.length ? x.matches : [x.line],x.matches.length > 1 ? "unsure" : "found",target);
   $("mobile").value = String(current);
   [...$("list").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===current)));
+  $("expand").textContent = expanded ? "Show excerpt" : "Show full files";
+  $("expand").setAttribute("aria-expanded",String(expanded));
+  $("matches").replaceChildren();
+  if (x.matches.length>1) {
+    $("matches").append(el("span","Matches"));
+    x.matches.forEach((line,i) => {
+      const b=el("button","Line "+line);
+      b.setAttribute("aria-pressed",String(i===selected));
+      b.onclick=()=>{selected=i;render();$("matches").querySelectorAll("button")[i].focus();};
+      $("matches").append(b);
+    });
+  }
 }
 function select(i) {
   current = (i+examples.length)%examples.length;
@@ -60,4 +72,5 @@ examples.forEach((sample,i)=>{
   $("mobile").add(new Option("0"+(i+1)+"   "+sample.title,String(i)));
 });
 $("mobile").onchange = e=>select(Number(e.target.value));
+$("expand").onclick = ()=>{expanded=!expanded;render();};
 render();

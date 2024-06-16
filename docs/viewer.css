@@ -65,6 +65,10 @@ h2{font-size:18px;font-weight:640;letter-spacing:-.3px}
 .circle{flex-shrink:0;border:1.4px solid #496096;border-radius:50%;width:17px;height:17px;font:700 13px/15px Georgia,serif;text-align:center;margin-top:2px}
 footer{padding:24px 0 32px;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{font-weight:600;color:#314b7e}
+.actionbar{padding:13px 20px;border-top:1px solid var(--line);gap:15px;flex-wrap:wrap}
+#matches{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:13px Consolas,monospace}
+#matches button{border-radius:4px;color:var(--accent);padding:6px 8px}
+#matches button[aria-pressed=true]{background:#e8efff}
 @media(max-width:970px){
   .desk{grid-template-columns:208px minmax(0,1fr);gap:13px}
   .editions{display:none}
