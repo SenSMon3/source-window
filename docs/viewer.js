@@ -62,6 +62,7 @@ function select(i) {
   expanded = false;
   selected = 0;
   render();
+  history.replaceState(null,"","#"+examples[current].status);
 }
 examples.forEach((sample,i)=>{
   const b = el("button");
@@ -73,4 +74,25 @@ examples.forEach((sample,i)=>{
 });
 $("mobile").onchange = e=>select(Number(e.target.value));
 $("expand").onclick = ()=>{expanded=!expanded;render();};
+$("prev").onclick = ()=>select(current-1);
+$("next").onclick = ()=>select(current+1);
+document.addEventListener("keydown",e=>{
+  if ($("review").hidden || e.target.tagName==="SELECT" || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key==="ArrowLeft" || e.key==="ArrowRight"){
+    e.preventDefault();
+    select(current+(e.key==="ArrowRight"?1:-1));
+    if ($("list").contains(e.target)) $("list").children[current].focus();
+  }
+});
+function onHash(){
+  const i=examples.findIndex(x=>location.hash==="#"+x.status);
+  if (i>=0) {
+    current=i;
+    expanded=false;
+    selected=0;
+    render();
+  }
+}
+window.addEventListener("hashchange",onHash);
+onHash();
 render();

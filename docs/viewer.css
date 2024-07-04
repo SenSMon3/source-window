@@ -69,6 +69,9 @@ footer a{font-weight:600;color:#314b7e}
 #matches{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:13px Consolas,monospace}
 #matches button{border-radius:4px;color:var(--accent);padding:6px 8px}
 #matches button[aria-pressed=true]{background:#e8efff}
+.step{gap:6px;margin-left:auto}
+.step button{font-size:21px;line-height:1;min-width:40px}
+.step button:hover,#expand:hover{border-color:var(--accent)}
 @media(max-width:970px){
   .desk{grid-template-columns:208px minmax(0,1fr);gap:13px}
   .editions{display:none}
