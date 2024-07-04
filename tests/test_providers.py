@@ -4,6 +4,7 @@ import httpx
 import pytest
 from source_window.http import ProviderError, base_url, call
 from source_window.ollama import Ollama
+from source_window.provider import Selector
 
 
 def reject(status, content):
@@ -48,3 +49,35 @@ def test_identity():
 def test_model_missing():
     with pytest.raises(ProviderError):
         Ollama(transport=reject(200, b"{}"))
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        '{"choice":"L1","quote":"lie"}',
+        '{"choice":"L1","choice":"L2"}',
+        "[]",
+        "bad",
+        '{"choice":1}',
+    ],
+)
+def test_strict_selection(value, monkeypatch):
+    monkeypatch.delenv("SOURCE_WINDOW_TOKEN", raising=False)
+    payload = json.dumps({"choices": [{"message": {"content": value}}]}).encode()
+    with pytest.raises(ProviderError):
+        Selector(transport=reject(200, payload)).choose("hello", {"L1": "hi"})
+
+
+def test_selection(monkeypatch):
+    monkeypatch.delenv("SOURCE_WINDOW_TOKEN", raising=False)
+
+    def serve(req):
+        assert req.url.path == "/v1/chat/completions" and not req.headers.get("authorization")
+        data = json.loads(req.content)
+        schema = data["response_format"]["json_schema"]["schema"]
+        assert schema["properties"]["choice"]["enum"] == ["L1", "NONE"]
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"choice":"L1"}'}}]}
+        )
+
+    assert Selector(transport=httpx.MockTransport(serve)).choose("hello", {"L1": "hi"}) == "L1"
