@@ -27,6 +27,12 @@ def run(s: Store, a):
         if not isinstance(data, list):
             raise ValueError("expected an array of citations")
         return [asdict(follow_rename(s, Citation(**item), a.revision)) for item in data]
+    if a.command == "embed":
+        from .ollama import Ollama
+        from .vectors import prepare
+
+        client = Ollama(a.model, a.base)
+        return asdict(prepare(s, client, a.revision))
 
 
 def parser():
@@ -46,6 +52,10 @@ def parser():
     check = sub.add_parser("check")
     check.add_argument("file", type=Path)
     check.add_argument("--revision")
+    embed = sub.add_parser("embed")
+    embed.add_argument("--revision")
+    embed.add_argument("--model", default="bge-m3")
+    embed.add_argument("--base", default="http://127.0.0.1:11434")
     return p
 
 
