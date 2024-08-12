@@ -1,0 +1,27 @@
+import pytest
+from fastapi.testclient import TestClient
+from source_window.api import create_app
+from source_window.store import Store
+from source_window.text import Source
+
+
+@pytest.fixture
+def data(tmp_path):
+    path = tmp_path / "db.sqlite"
+    with Store(path) as s:
+        rev = s.publish([Source("a", "A pending hold lasts seven days.")])
+        s.publish([Source("a", "A pending hold lasts four days.")])
+    return path, rev
+
+
+def test_read(data):
+    path, rev = data
+    with TestClient(create_app(path)) as c:
+        assert len(c.get("/v1/revisions").json()) == 2
+        res = c.post("/v1/search", json={"query": "pending", "revision": rev})
+        assert res.json()["hits"][0]["passage"]["text"].endswith("seven days.")
+        assert (
+            c.post("/v1/search", json={"query": "x", "revision": "missing"}).status_code == 404
+        )
+        assert c.post("/v1/search", json={"query": "x", "base": "other"}).status_code == 422
+        assert c.post("/v1/index", json={}).status_code == 404
