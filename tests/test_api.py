@@ -46,3 +46,18 @@ def test_answers(data):
     with TestClient(create_app(path, selector=Broken())) as c:
         res = c.post("/v1/answer", json={"query": "hold", "revision": rev})
         assert res.status_code == 502 and "private" not in res.text
+
+
+def test_check(data):
+    path, rev = data
+    with TestClient(create_app(path)) as c:
+        quote = c.post("/v1/answer", json={"query": "pending", "revision": rev}).json()[
+            "citation"
+        ]
+        assert c.post("/v1/check", json={"citation": quote}).json()["status"] == "changed"
+        assert (
+            c.post("/v1/check", json={"citation": quote, "target": rev}).json()["status"]
+            == "unchanged"
+        )
+        quote["start"] = True
+        assert c.post("/v1/check", json={"citation": quote}).status_code == 422
