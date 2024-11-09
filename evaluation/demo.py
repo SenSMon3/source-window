@@ -83,6 +83,16 @@ def export():
                 }
             )
         result = {"revisions": [a, b], "items": items}
+        for group in ("cases", "check"):
+            report = json.loads(
+                (ROOT / "evaluation" / ("result-" + group + ".json")).read_bytes()
+            )
+            inputs = json.loads((ROOT / "evaluation" / (group + ".json")).read_bytes())
+            assert report["revision"] == b
+            result[group] = [
+                dict(q, **r, excerpt=db.source(q["path"], b).excerpt(q["line"], q["line"]))
+                for q, r in zip(inputs, report["cases"], strict=True)
+            ]
         return result
 
 

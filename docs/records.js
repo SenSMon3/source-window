@@ -85,5 +85,477 @@ const RECORDS = {
         9
       ]
     }
+  ],
+  "cases": [
+    {
+      "bucket": "literal",
+      "query": "How long do refunds take to reach the original payment method?",
+      "path": "returns.md",
+      "line": 4,
+      "case": 1,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Refunds reach the original payment method within three business days."
+    },
+    {
+      "bucket": "literal",
+      "query": "When does a password reset link expire?",
+      "path": "access.md",
+      "line": 9,
+      "case": 2,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "A password reset link expires in fifteen minutes."
+    },
+    {
+      "bucket": "literal",
+      "query": "When can I edit the delivery address?",
+      "path": "delivery.md",
+      "line": 4,
+      "case": 3,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "You can edit the delivery address until the warehouse prints a shipping label."
+    },
+    {
+      "bucket": "literal",
+      "query": "How do I print a return label?",
+      "path": "returns.md",
+      "line": 9,
+      "case": 4,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Print the prepaid return label from Order history."
+    },
+    {
+      "bucket": "literal",
+      "query": "What do three amber flashes mean?",
+      "path": "sensors.md",
+      "line": 4,
+      "case": 5,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Three amber flashes mean the sensor battery is low."
+    },
+    {
+      "bucket": "literal",
+      "query": "When do seat reductions take effect?",
+      "path": "plans.md",
+      "line": 8,
+      "case": 6,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Seat reductions take effect on the next renewal date."
+    },
+    {
+      "bucket": "literal",
+      "query": "How can I download a ZIP archive?",
+      "path": "plans.md",
+      "line": 12,
+      "case": 7,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "An owner can download a ZIP archive under Settings > Export."
+    },
+    {
+      "bucket": "literal",
+      "query": "电子发票在哪里下载？",
+      "path": "regional.md",
+      "line": 8,
+      "case": 8,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "电子发票可以在订单详情页下载。"
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "I paid the bill twice. Which references should I send?",
+      "path": "billing.md",
+      "line": 8,
+      "case": 9,
+      "rank": {
+        "lexical": 2,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "If two payments have settled for one invoice, send both transaction IDs to billing."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "My phone with the login app is gone. How can I get in?",
+      "path": "access.md",
+      "line": 4,
+      "case": 10,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Use a recovery code to sign in after losing the authenticator."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "The courier marked it as arrived but I can't find my package.",
+      "path": "delivery.md",
+      "line": 12,
+      "case": 11,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "If tracking says delivered, check the mailroom before opening a carrier claim."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "How long can I get my erased workspace back?",
+      "path": "privacy.md",
+      "line": 3,
+      "case": 12,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Deleted workspaces remain recoverable for thirty days."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "Do I lose access as soon as I end my membership?",
+      "path": "plans.md",
+      "line": 4,
+      "case": 13,
+      "rank": {
+        "lexical": 1,
+        "dense": 2,
+        "hybrid": 2
+      },
+      "excerpt": "Cancelling a subscription keeps the workspace available until the end of the paid term."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "Where does the money go if I paid with a gift voucher?",
+      "path": "returns.md",
+      "line": 5,
+      "case": 14,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "A gift card refund goes back to the same gift card."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "How do I disconnect a previously paired unit?",
+      "path": "sensors.md",
+      "line": 9,
+      "case": 15,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Hold the recessed button for eight seconds to clear the previous pairing."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "What photos should I take if my shipment arrived broken?",
+      "path": "returns.md",
+      "line": 14,
+      "case": 16,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Photograph the packaging and the damaged item before sending the parcel back."
+    },
+    {
+      "bucket": "cross",
+      "query": "退款到原支付方式需要多久？",
+      "path": "returns.md",
+      "line": 4,
+      "case": 17,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Refunds reach the original payment method within three business days."
+    },
+    {
+      "bucket": "cross",
+      "query": "忘记密码后收到的重设链接几分钟过期？",
+      "path": "access.md",
+      "line": 9,
+      "case": 18,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "A password reset link expires in fifteen minutes."
+    },
+    {
+      "bucket": "cross",
+      "query": "设备黄灯闪三次是什么意思？",
+      "path": "sensors.md",
+      "line": 4,
+      "case": 19,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Three amber flashes mean the sensor battery is low."
+    },
+    {
+      "bucket": "cross",
+      "query": "How do I change the company name on a Chinese electronic invoice?",
+      "path": "regional.md",
+      "line": 9,
+      "case": 20,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "修改开票抬头需要先作废原发票。"
+    },
+    {
+      "bucket": "cross",
+      "query": "When do you dispatch a replacement after receiving the returned package?",
+      "path": "regional.md",
+      "line": 4,
+      "case": 21,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "换货包裹入库后两个工作日内寄出新品。"
+    },
+    {
+      "bucket": "cross",
+      "query": "仓库打单之前能改收货地址吗？",
+      "path": "delivery.md",
+      "line": 4,
+      "case": 22,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "You can edit the delivery address until the warehouse prints a shipping label."
+    },
+    {
+      "bucket": "cross",
+      "query": "扣了两次钱要提供哪些交易信息？",
+      "path": "billing.md",
+      "line": 8,
+      "case": 23,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "If two payments have settled for one invoice, send both transaction IDs to billing."
+    },
+    {
+      "bucket": "cross",
+      "query": "取消订阅后还能继续使用到什么时候？",
+      "path": "plans.md",
+      "line": 4,
+      "case": 24,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Cancelling a subscription keeps the workspace available until the end of the paid term."
+    }
+  ],
+  "check": [
+    {
+      "bucket": "literal",
+      "query": "How many times can I use a recovery code?",
+      "path": "access.md",
+      "line": 5,
+      "case": 1,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Each code works once."
+    },
+    {
+      "bucket": "literal",
+      "query": "What does a steady blue light mean?",
+      "path": "sensors.md",
+      "line": 5,
+      "case": 2,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "A steady blue light means the sensor has paired."
+    },
+    {
+      "bucket": "literal",
+      "query": "Are deleted conversations included in the archive?",
+      "path": "plans.md",
+      "line": 13,
+      "case": 3,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "The archive omits deleted conversations."
+    },
+    {
+      "bucket": "literal",
+      "query": "Do I have to accept a transfer invitation?",
+      "path": "transfers.md",
+      "line": 4,
+      "case": 4,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "The recipient must accept the transfer invitation."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "How long will an authorization stay on my credit card?",
+      "path": "billing.md",
+      "line": 13,
+      "case": 5,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "A pending authorization drops off after five business days."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "My return slip is several weeks old. Can I still use it?",
+      "path": "returns.md",
+      "line": 10,
+      "case": 6,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "A label expires fourteen days after issue."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "The tracking website still has no updates. How long should I wait?",
+      "path": "delivery.md",
+      "line": 8,
+      "case": 7,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "A parcel scan can take up to 48 hours to appear in the tracking history."
+    },
+    {
+      "bucket": "paraphrase",
+      "query": "What details from my bank card should I avoid sharing?",
+      "path": "billing.md",
+      "line": 9,
+      "case": 8,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Never include a full card number in a ticket."
+    },
+    {
+      "bucket": "cross",
+      "query": "重发找回密码的链接之后，旧链接还有效么？",
+      "path": "access.md",
+      "line": 10,
+      "case": 9,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "Requesting another link invalidates the previous one."
+    },
+    {
+      "bucket": "cross",
+      "query": "少买了几个账号，什么时候才会生效？",
+      "path": "plans.md",
+      "line": 8,
+      "case": 10,
+      "rank": {
+        "lexical": null,
+        "dense": 3,
+        "hybrid": 3
+      },
+      "excerpt": "Seat reductions take effect on the next renewal date."
+    },
+    {
+      "bucket": "cross",
+      "query": "怎么保存发票为 PDF 并修改地址？",
+      "path": "billing.md",
+      "line": 18,
+      "case": 11,
+      "rank": {
+        "lexical": 2,
+        "dense": 1,
+        "hybrid": 2
+      },
+      "excerpt": "Update the billing address before exporting the invoice as a PDF."
+    },
+    {
+      "bucket": "cross",
+      "query": "Where can I get the electronic invoice for a Chinese order?",
+      "path": "regional.md",
+      "line": 8,
+      "case": 12,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      },
+      "excerpt": "电子发票可以在订单详情页下载。"
+    }
   ]
 };

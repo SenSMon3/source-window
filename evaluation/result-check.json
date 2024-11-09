@@ -1,0 +1,185 @@
+{
+  "revision": "0658c7dcaceba64d3e77",
+  "model": "ollama:bge-m3:latest@7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+  "summary": {
+    "all": {
+      "lexical": {
+        "top1": 8,
+        "top5": 9,
+        "mrr5": 0.7083,
+        "size": 12
+      },
+      "dense": {
+        "top1": 11,
+        "top5": 12,
+        "mrr5": 0.9444,
+        "size": 12
+      },
+      "hybrid": {
+        "top1": 10,
+        "top5": 12,
+        "mrr5": 0.9028,
+        "size": 12
+      }
+    },
+    "literal": {
+      "lexical": {
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0,
+        "size": 4
+      },
+      "dense": {
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0,
+        "size": 4
+      },
+      "hybrid": {
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0,
+        "size": 4
+      }
+    },
+    "paraphrase": {
+      "lexical": {
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0,
+        "size": 4
+      },
+      "dense": {
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0,
+        "size": 4
+      },
+      "hybrid": {
+        "top1": 4,
+        "top5": 4,
+        "mrr5": 1.0,
+        "size": 4
+      }
+    },
+    "cross": {
+      "lexical": {
+        "top1": 0,
+        "top5": 1,
+        "mrr5": 0.125,
+        "size": 4
+      },
+      "dense": {
+        "top1": 3,
+        "top5": 4,
+        "mrr5": 0.8333,
+        "size": 4
+      },
+      "hybrid": {
+        "top1": 2,
+        "top5": 4,
+        "mrr5": 0.7083,
+        "size": 4
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": 1,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 2,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 3,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 4,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 5,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 6,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 7,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 8,
+      "rank": {
+        "lexical": 1,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 9,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "case": 10,
+      "rank": {
+        "lexical": null,
+        "dense": 3,
+        "hybrid": 3
+      }
+    },
+    {
+      "case": 11,
+      "rank": {
+        "lexical": 2,
+        "dense": 1,
+        "hybrid": 2
+      }
+    },
+    {
+      "case": 12,
+      "rank": {
+        "lexical": null,
+        "dense": 1,
+        "hybrid": 1
+      }
+    }
+  ],
+  "dataset": "check"
+}

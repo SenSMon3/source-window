@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .answers import answer
 from .cite import Citation, follow_rename
 from .http import ProviderError
-from .embeddings import Embeddings
+from .ollama import Ollama
 from .provider import Selector
 from .store import Store
 from .vectors import retrieve
@@ -88,11 +88,7 @@ def factory():
     embed_model = os.getenv("SOURCE_WINDOW_EMBED_MODEL")
     base = os.getenv("SOURCE_WINDOW_CHAT_URL")
     encoder = (
-        Embeddings(
-            embed_model,
-            os.getenv("SOURCE_WINDOW_EMBED_URL", "http://127.0.0.1:8000/v1"),
-            version=os.getenv("SOURCE_WINDOW_EMBED_VERSION"),
-        )
+        Ollama(embed_model, os.getenv("SOURCE_WINDOW_EMBED_URL", "http://127.0.0.1:11434"))
         if embed_model
         else None
     )

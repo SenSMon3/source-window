@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from collections import defaultdict
 from pathlib import Path
 
-from source_window.embeddings import Embeddings
+from source_window.ollama import Ollama
 from source_window.store import Store, search
 from source_window.text import load_folder
 from source_window.vectors import nearest, prepare, retrieve
@@ -81,15 +81,12 @@ def evaluate(s, client=None, dataset="cases"):
 def main():
     p = ArgumentParser()
     p.add_argument("--model")
-    p.add_argument("--model-version")
-    p.add_argument("--base", default="http://127.0.0.1:8000/v1")
     p.add_argument("--set", choices=("cases", "check"), default="cases")
     p.add_argument("--db", default=":memory:")
     p.add_argument("--output", type=Path)
     a = p.parse_args()
     with Store(a.db) as s:
-        encoder = Embeddings(a.model, a.base, version=a.model_version) if a.model else None
-        out = evaluate(s, encoder, a.set)
+        out = evaluate(s, Ollama(a.model) if a.model else None, a.set)
         out["dataset"] = a.set
     if a.output:
         a.output.write_text(json.dumps(out, indent=2) + "\n", "utf8")
