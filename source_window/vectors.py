@@ -51,9 +51,15 @@ def input_text(p: Hit) -> str:
 
 
 def cache(s: Store, model: str) -> dict[str, Vector]:
-    s.db.execute("""CREATE TABLE IF NOT EXISTS vectors(
-        model TEXT NOT NULL, fingerprint TEXT NOT NULL, data TEXT NOT NULL,
-        PRIMARY KEY(model,fingerprint))""")
+    exists = s.db.execute(
+        "SELECT 1 FROM sqlite_schema WHERE name='vectors' AND type='table'"
+    ).fetchone()
+    if not exists:
+        if s.db.execute("PRAGMA query_only").fetchone()[0]:
+            return {}
+        s.db.execute("""CREATE TABLE IF NOT EXISTS vectors(
+            model TEXT NOT NULL, fingerprint TEXT NOT NULL, data TEXT NOT NULL,
+            PRIMARY KEY(model,fingerprint))""")
     return {
         k: tuple(json.loads(v))
         for k, v in s.db.execute("SELECT fingerprint,data FROM vectors WHERE model=?", (model,))

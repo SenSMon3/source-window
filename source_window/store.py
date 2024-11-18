@@ -49,10 +49,17 @@ CREATE TABLE IF NOT EXISTS active(
 
 
 class Store:
-    def __init__(self, path: Path | str):
-        self.db = sqlite3.connect(path, timeout=10)
+    def __init__(self, path: Path | str, *, readonly=False):
+        if readonly:
+            uri = Path(path).resolve().as_uri() + "?mode=ro"
+            self.db = sqlite3.connect(uri, uri=True, timeout=10)
+        else:
+            self.db = sqlite3.connect(path, timeout=10)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
+        if readonly:
+            self.db.execute("PRAGMA query_only=ON")
+            return
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(_SCHEMA)
 

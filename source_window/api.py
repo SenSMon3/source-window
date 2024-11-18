@@ -44,23 +44,23 @@ def create_app(path: Path | str, *, encoder=None, selector=None):
 
     @app.get("/v1/revisions")
     def history():
-        with Store(path) as s:
+        with Store(path, readonly=True) as s:
             return s.history()
 
     @app.post("/v1/search")
     def ranked(q: Query):
-        with Store(path) as s:
+        with Store(path, readonly=True) as s:
             rev = s.resolve(q.revision)
             return {"revision": rev, "hits": retrieve(s, q.query, rev=rev, client=encoder)}
 
     @app.post("/v1/answer")
     def ask(q: Query):
-        with Store(path) as s:
+        with Store(path, readonly=True) as s:
             return answer(s, q.query, rev=q.revision, client=encoder, selector=selector)
 
     @app.post("/v1/check")
     def verify(c: CheckInput):
-        with Store(path) as s:
+        with Store(path, readonly=True) as s:
             return follow_rename(s, Citation(**c.citation.model_dump()), c.target)
 
     return app
@@ -83,7 +83,7 @@ def factory():
     db = Path(os.getenv("SOURCE_WINDOW_DB", "library.sqlite"))
     if not db.is_file():
         raise RuntimeError("run index before serving")
-    with Store(db) as s:
+    with Store(db, readonly=True) as s:
         s.resolve()
     embed_model = os.getenv("SOURCE_WINDOW_EMBED_MODEL")
     base = os.getenv("SOURCE_WINDOW_CHAT_URL")
