@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -7,6 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from .answers import answer
 from .cite import Citation, follow_rename
 from .http import ProviderError
+from .ollama import Ollama
+from .provider import Selector
 from .store import Store
 from .vectors import retrieve
 
@@ -74,3 +77,20 @@ class Quote(Input):
 class CheckInput(Input):
     citation: Quote
     target: str | None = Field(None, max_length=20)
+
+
+def factory():
+    db = Path(os.getenv("SOURCE_WINDOW_DB", "library.sqlite"))
+    if not db.is_file():
+        raise RuntimeError("run index before serving")
+    with Store(db) as s:
+        s.resolve()
+    embed_model = os.getenv("SOURCE_WINDOW_EMBED_MODEL")
+    base = os.getenv("SOURCE_WINDOW_CHAT_URL")
+    encoder = (
+        Ollama(embed_model, os.getenv("SOURCE_WINDOW_EMBED_URL", "http://127.0.0.1:11434"))
+        if embed_model
+        else None
+    )
+    selector = Selector(os.getenv("SOURCE_WINDOW_MODEL", "local-chat"), base) if base else None
+    return create_app(db, encoder=encoder, selector=selector)
