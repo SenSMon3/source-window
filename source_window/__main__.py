@@ -26,6 +26,19 @@ def run(s: Store, a):
         data = json.loads(a.file.read_text(encoding="utf-8-sig"))
         if not isinstance(data, list):
             raise ValueError("expected an array of citations")
+        for item in data:
+            if not isinstance(item, dict) or set(item) != {
+                "path",
+                "revision",
+                "quote",
+                "start",
+                "end",
+            }:
+                raise ValueError("malformed citation object")
+            if any(type(item[x]) is not int for x in ("start", "end")):
+                raise ValueError("line numbers must be integers")
+            if any(not isinstance(item[x], str) for x in ("path", "revision", "quote")):
+                raise ValueError("invalid citation text")
         return [asdict(follow_rename(s, Citation(**item), a.revision)) for item in data]
     if a.command == "embed":
         from .ollama import Ollama
