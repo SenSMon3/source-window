@@ -54,3 +54,25 @@ def test_malformed_saved_file(tmp_path, value, capsys):
     with pytest.raises(SystemExit):
         main(["--db", str(tmp_path / "db"), "check", str(f)])
     assert "Traceback" not in capsys.readouterr().err
+
+
+def test_ranked_outputs(tmp_path, monkeypatch, capsys):
+    class Encoder:
+        key = "test"
+
+        def encode(self, inputs):
+            return [[0, 1] for _ in inputs]
+
+    monkeypatch.setattr("source_window.ollama.Ollama", lambda *_: Encoder())
+    (tmp_path / "a.md").write_text("Red apples")
+
+    def cli(*args):
+        main(["--db", str(tmp_path / "db"), *args])
+        return json.loads(capsys.readouterr().out)
+
+    cli("index", str(tmp_path))
+    assert cli("embed")["computed"] == 1
+    assert cli("search", "fruit", "--ranking", "dense")[0]["similarity"] == 1
+    top = cli("search", "apples", "--ranking", "hybrid")[0]
+    assert top["lexical"] == top["dense"] == 1
+    assert cli("ask", "apples")["citation"]["quote"] == "Red apples"
