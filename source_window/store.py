@@ -186,7 +186,9 @@ def search(store: Store, query: str, *, rev: str | None = None, limit: int = 5) 
         raise ValueError("limit must be 1..100")
     if len(query) > 2048:
         raise ValueError("query too long")
-    words = list(dict.fromkeys(terms(query)))[:64]
+    from .text import query_terms
+
+    words = query_terms(query)[:64]
     if not words:
         return []
     table = table_name(rev)

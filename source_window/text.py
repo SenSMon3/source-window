@@ -122,3 +122,17 @@ def load_folder(
     if not docs:
         raise ValueError("no .md or .txt files found")
     return docs
+
+
+_COMMON = set(
+    (
+        "how when who which where why what could can why will do did does is am are was were "
+        "my i of to and if a an it in by on the for or with about this from me we has have be "
+        "you we your our as at would should that its after then need "
+        "需要 怎么 如何 哪些 什么 什么时候 多久 可以 哪里 能否 是否 一个 为什么"
+    ).split()
+)
+
+
+def query_terms(q: str) -> list[str]:
+    return list(dict.fromkeys(t for t in terms(q) if t not in _COMMON))

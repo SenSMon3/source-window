@@ -3,16 +3,14 @@ from typing import Protocol
 
 from .cite import Citation, cite
 from .store import Store
-from .text import lines, terms
+from .text import lines
 from .vectors import Encoder, Rank, retrieve
-
-_SKIP = set(
-    "how when who which where can could what is are will my i of to and if a an it do in by on the for or with about this from me we has have does be".split()
-)
 
 
 def anchors(query: str) -> set[str]:
-    return set(terms(query)) - _SKIP
+    from .text import query_terms
+
+    return set(query_terms(query))
 
 
 def choices(s: Store, rows: list[Rank], q: str, max_lines: int = 12) -> dict[str, Citation]:
