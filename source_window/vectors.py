@@ -162,4 +162,11 @@ def retrieve(
     depth = min(100, limit * 4)
     words = search(s, q, rev=rev, limit=depth)
     close = nearest(s, client, q, rev=rev, limit=depth, min_cosine=min_cosine) if client else []
-    return fuse(words, close)[:limit]
+    if close:
+        from .text import query_terms
+
+        wanted = set(query_terms(q))
+        if len(wanted) > 2:
+            # A second vote for a single common term can swamp a cross-language hit.
+            words = [p for p in words if len(set(query_terms(input_text(p))) & wanted) >= 2]
+    return fuse(words, close, k=3)[:limit]

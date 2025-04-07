@@ -87,3 +87,11 @@ def test_retrieve(db):
     prepare(db, f)
     assert retrieve(db, "fruit", client=f)[0].passage.text == "apple"
     assert retrieve(db, "apple", client=f)[0].dense == 1
+
+
+def test_weak_overlap(db):
+    f = Fake()
+    prepare(db, f)
+    row = retrieve(db, "fruit market train", client=f)[0]
+    assert row.passage.text == "apple" and row.lexical is None
+    assert retrieve(db, "fruit market train")[0].passage.text == "train"
