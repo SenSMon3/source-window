@@ -1,4 +1,5 @@
 import pytest
+
 from source_window.store import Store, search
 from source_window.text import Source
 from source_window.vectors import cache, cosine, fuse, nearest, prepare, retrieve, unit

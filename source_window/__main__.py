@@ -1,5 +1,6 @@
 import argparse
 import json
+import sqlite3
 from dataclasses import asdict
 from pathlib import Path
 
@@ -53,7 +54,8 @@ def run(s: Store, a):
                 raise ValueError("line numbers must be integers")
             if any(not isinstance(item[x], str) for x in ("path", "revision", "quote")):
                 raise ValueError("invalid citation text")
-        return [asdict(follow_rename(s, Citation(**item), a.revision)) for item in data]
+        target = s.resolve(a.revision)
+        return [asdict(follow_rename(s, Citation(**item), target)) for item in data]
     if a.command == "embed":
         from .ollama import Ollama
         from .vectors import prepare
@@ -110,7 +112,7 @@ def main(argv=None):
     try:
         with Store(a.db) as store:
             print(json.dumps(run(store, a), ensure_ascii=False, indent=2))
-    except (LookupError, ValueError, OSError, RuntimeError, TypeError) as exc:
+    except (LookupError, ValueError, OSError, RuntimeError, TypeError, sqlite3.Error) as exc:
         p.error(str(exc))
 
 

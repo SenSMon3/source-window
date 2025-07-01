@@ -1,4 +1,5 @@
 import pytest
+
 from source_window.store import Store, manifest, revision_id, search, table_name
 from source_window.text import Source
 

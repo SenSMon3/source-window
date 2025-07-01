@@ -1,6 +1,7 @@
 import json
 
 import pytest
+
 from source_window.__main__ import main
 
 
