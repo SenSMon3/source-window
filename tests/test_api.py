@@ -75,3 +75,35 @@ def test_settings(data, monkeypatch):
     monkeypatch.setenv("SOURCE_WINDOW_DB", str(path) + "x")
     with pytest.raises(RuntimeError):
         factory()
+
+
+def test_readers_during_publish(data):
+    import sqlite3
+
+    path, old = data
+    with Store(path) as writer, Store(path, readonly=True) as reader:
+        writer.db.execute("BEGIN IMMEDIATE")
+        writer._point(old)
+        assert reader.resolve() != old
+        with pytest.raises(sqlite3.OperationalError):
+            reader.checkout(old)
+        with TestClient(create_app(path)) as c:
+            first = c.post("/v1/answer", json={"query": "hold"}).json()
+            assert "four days" in first["citation"]["quote"]
+            writer.db.commit()
+            latest = c.post("/v1/answer", json={"query": "hold"}).json()
+            assert latest["revision"] == old
+            assert "seven days" in latest["citation"]["quote"]
+
+
+def test_missing_vector_index(data):
+    path, _ = data
+
+    class Unready:
+        key = "new"
+
+        def encode(self, values):
+            raise AssertionError("index check should happen first")
+
+    with TestClient(create_app(path, encoder=Unready())) as client:
+        assert client.post("/v1/search", json={"query": "hold"}).status_code == 503
