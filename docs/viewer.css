@@ -72,6 +72,32 @@ footer a{font-weight:600;color:#314b7e}
 .step{gap:6px;margin-left:auto}
 .step button{font-size:21px;line-height:1;min-width:40px}
 .step button:hover,#expand:hover{border-color:var(--accent)}
+nav{align-self:stretch;gap:28px;font-size:14px;color:var(--muted);font-weight:600}
+nav button{border-block:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.metric{padding:20px 24px;color:var(--muted);font-weight:600}
+.metric b{display:block;color:var(--ink);font-size:31px;letter-spacing:-1px}
+.metric b small{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0}
+.track{display:block;background:var(--pale);border-radius:4px;height:7px;margin-top:10px;overflow:hidden}
+.fill{display:block;background:#4569da;height:100%}
+.metric:nth-child(2) .fill{background:#248369}
+.metric:nth-child(3) .fill{background:#8b68cf}
+.bar-filters{justify-content:space-between;gap:14px;margin:30px 0 14px;flex-wrap:wrap}
+#scores{overflow:hidden}
+#scores .cols{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,95px);align-items:center;color:var(--muted);font-size:13px;text-align:center;padding:12px 20px;gap:6px}
+#scores>.cols{background:#f8faff;font-weight:600}
+#scores .cols span:first-child{text-align:left}
+#scores details{border-top:1px solid var(--line)}
+#scores summary{cursor:pointer}
+#scores summary:hover{background:#f5f7fc}
+#scores summary span:first-child{color:var(--ink);font-size:15px}
+#scores summary span:first-child:before{content:"+";display:inline-block;width:19px;font-weight:bold;color:var(--accent)}
+#scores details[open] summary span:first-child:before{content:"−"}
+#scores .best{color:#12624d;font-weight:700}
+.detail{border-left:3px solid #7391ee;margin:0 32px 18px 39px;padding:0 15px}
+.detail code{font-size:13px;color:var(--muted)}
+.hint{margin:14px 0}
 @media(max-width:970px){
   .desk{grid-template-columns:208px minmax(0,1fr);gap:13px}
   .editions{display:none}

@@ -92,7 +92,50 @@ function onHash(){
     selected=0;
     render();
   }
+  toggle(location.hash==="#results");
 }
 window.addEventListener("hashchange",onHash);
 onHash();
 render();
+function toggle(ranking) {
+  $("review").hidden=ranking;
+  $("evaluation").hidden=!ranking;
+  $("show-review").setAttribute("aria-pressed",String(!ranking));
+  $("show-eval").setAttribute("aria-pressed",String(ranking));
+  if (ranking) scores();
+}
+$("show-eval").onclick=()=>{history.replaceState(null,"","#results");toggle(true);};
+$("show-review").onclick=()=>{history.replaceState(null,"","#"+examples[current].status);toggle(false);};
+$("set").onchange=scores;
+$("filter").onchange=scores;
+function scores(){
+  const data=RECORDS[$("set").value];
+  const filter=$("filter").value;
+  const rows=data.filter(x=>filter==="all" || x.bucket===filter || (filter==="miss" && x.rank.hybrid!==1));
+  const methods=[["lexical","FTS5"],["dense","Dense"],["hybrid","Hybrid"]];
+  $("metrics").replaceChildren();
+  const columns=el("div","","cols");
+  columns.append(el("span","Question"));
+  for (const [key,name] of methods) {
+    columns.append(el("span",name));
+    const count=rows.filter(x=>x.rank[key]===1).length;
+    const m=el("div",name,"metric");
+    const b=el("b",count+" / "+rows.length);
+    b.append(el("small","  at rank 1"));
+    const rail=el("span","","track"),fill=el("span","","fill");
+    fill.style.width=100*count/Math.max(1,rows.length)+"%";
+    rail.append(fill);
+    m.append(b,rail);
+    $("metrics").append(m);
+  }
+  $("scores").replaceChildren(columns);
+  rows.forEach(q=>{
+    const detail=el("details"), summary=el("summary","","cols"), text=el("div","","detail");
+    summary.append(el("span",q.query));
+    for (const [key] of methods) summary.append(el("span",q.rank[key] || "—",q.rank[key]===1?"best":""));
+    text.append(el("code",q.path+" · line "+q.line),el("p",q.excerpt));
+    detail.append(summary,text);
+    $("scores").append(detail);
+  });
+  if (!rows.length) $("scores").append(el("p","No matching questions.","none"));
+}

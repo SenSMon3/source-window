@@ -20,6 +20,10 @@
       </svg>
       Source Window
     </div>
+    <nav aria-label="View">
+      <button id="show-review" aria-pressed="true">Citation review</button>
+      <button id="show-eval" aria-pressed="false">Retrieval results</button>
+    </nav>
     <a class="external" href="https://github.com/SenSMon3/source-window">GitHub <span aria-hidden="true">↗</span></a>
   </div>
 </header>
@@ -64,6 +68,17 @@
         </div>
       </article>
     </div>
+  </section>
+  <section id="evaluation" hidden>
+    <div class="lead">
+      <div><h1>Retrieval results</h1><p>Where did the passage containing the expected line rank?</p></div>
+      <select id="set" aria-label="Question set"><option value="check">12 check questions</option><option value="cases">24 development questions</option></select>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="bar-filters"><h2>Question log</h2>
+    <select id="filter" aria-label="Question type"><option value="all">All questions</option><option value="literal">Literal</option><option value="paraphrase">Paraphrase</option><option value="cross">Cross-language</option><option value="miss">Hybrid outside first place</option></select></div>
+    <div id="scores"></div>
+    <p class="hint">Expand a row to read the expected line. A dash means the passage missed the top five. Both sets use v2. The development set informed the ranking rules.</p>
   </section>
   <footer>
     <span>Offline sample · SQLite FTS5 <span aria-hidden="true">/</span> BGE-M3</span>
