@@ -10,7 +10,9 @@ class Ollama:
 
     def identity(self):
         data = call(self.base + "/api/tags", transport=self.transport)
-        for item in data.get("models") or []:
+        if not isinstance(data.get("models"), list):
+            raise ProviderError("malformed model inventory")
+        for item in data["models"]:
             if (
                 isinstance(item, dict)
                 and item.get("name") == self.model

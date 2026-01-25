@@ -53,6 +53,46 @@ def test_model_missing():
 
 
 @pytest.mark.parametrize(
+    "payload",
+    [
+        b'{"choices": [],"choices": []}',
+        b'{"ok":true,"error":null}',
+        b'{"value":NaN}',
+        b'{"value":"\xff"}',
+    ],
+)
+def test_reject_ambiguous_provider_envelopes(payload):
+    with pytest.raises(ProviderError):
+        call("http://test.invalid", transport=reject(200, payload))
+
+
+@pytest.mark.parametrize(
+    "variant", ["error", "numeric-object", "refusal", "truncated", "duplicate", "role"]
+)
+def test_invalid_provider_cannot_select_line(variant, monkeypatch):
+    monkeypatch.delenv("SOURCE_WINDOW_TOKEN", raising=False)
+    msg = {"content": json.dumps({"choice": "L1"})}
+    choice = {"message": msg}
+    payload = {"choices": [choice]}
+    if variant == "error":
+        payload["error"] = {"message": "upstream failed"}
+    if variant == "numeric-object":
+        payload["choices"] = {"0": choice}
+    if variant == "refusal":
+        msg["refusal"] = "blocked"
+    if variant == "truncated":
+        choice["finish_reason"] = "length"
+    if variant == "duplicate":
+        payload["choices"].append(choice)
+    if variant == "role":
+        msg["role"] = "user"
+    with pytest.raises(ProviderError):
+        Selector(transport=reject(200, json.dumps(payload).encode())).choose(
+            "hello", {"L1": "hi"}
+        )
+
+
+@pytest.mark.parametrize(
     "value",
     [
         '{"choice":"L1","quote":"lie"}',

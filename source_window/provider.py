@@ -1,13 +1,7 @@
 import json
 import os
 
-from .http import ProviderError, base_url, call
-
-
-def unique(items):
-    if len(items) != len(dict(items)):
-        raise ValueError("duplicate fields")
-    return dict(items)
+from .http import ProviderError, base_url, call, unique
 
 
 class Selector:
@@ -53,7 +47,21 @@ class Selector:
             max_bytes=65536,
         )
         try:
-            obj = json.loads(raw["choices"][0]["message"]["content"], object_pairs_hook=unique)
+            choices = raw.get("choices")
+            if not isinstance(choices, list) or len(choices) != 1:
+                raise ValueError()
+            first = choices[0]
+            if not isinstance(first, dict) or first.get("finish_reason") not in (None, "stop"):
+                raise ValueError()
+            msg = first["message"]
+            if (
+                not isinstance(msg, dict)
+                or msg.get("refusal")
+                or msg.get("tool_calls")
+                or msg.get("role", "assistant") != "assistant"
+            ):
+                raise ValueError()
+            obj = json.loads(msg["content"], object_pairs_hook=unique)
             if (
                 isinstance(obj, dict)
                 and set(obj) == {"choice"}
