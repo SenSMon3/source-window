@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from math import isfinite, sqrt
 from typing import Protocol
 
+from .http import ProviderError
 from .store import Hit, Store, hit, search, table_name
 from .text import digest
 
@@ -10,9 +11,16 @@ Vector = tuple[float, ...]
 
 
 def unit(values: list[float]) -> Vector:
-    if not values or any(type(v) not in (float, int) or not isfinite(v) for v in values):
-        raise ValueError("invalid embedding")
-    norm = sqrt(sum(x * x for x in values))
+    try:
+        if (
+            not isinstance(values, list)
+            or not values
+            or any(type(v) not in (float, int) or not isfinite(v) for v in values)
+        ):
+            raise ValueError("invalid embedding")
+        norm = sqrt(sum(x * x for x in values))
+    except OverflowError as exc:
+        raise ValueError("embedding out of range") from exc
     if not norm or not isfinite(norm):
         raise ValueError("invalid embedding norm")
     return tuple(v / norm for v in values)
@@ -60,10 +68,13 @@ def cache(s: Store, model: str) -> dict[str, Vector]:
         s.db.execute("""CREATE TABLE IF NOT EXISTS vectors(
             model TEXT NOT NULL, fingerprint TEXT NOT NULL, data TEXT NOT NULL,
             PRIMARY KEY(model,fingerprint))""")
-    return {
+    result = {
         k: tuple(json.loads(v))
         for k, v in s.db.execute("SELECT fingerprint,data FROM vectors WHERE model=?", (model,))
     }
+    if len({len(v) for v in result.values()}) > 1:
+        raise RuntimeError("mixed embedding widths in cache")
+    return result
 
 
 def prepare(s: Store, client: Encoder, rev: str | None = None, batch: int = 16) -> Prepared:
@@ -84,8 +95,16 @@ def prepare(s: Store, client: Encoder, rev: str | None = None, batch: int = 16) 
                 raise ValueError("embedding width changed")
             width = len(value)
             pending.append((client.key, digest(text), json.dumps(value)))
-    with s.db:
-        s.db.executemany("INSERT OR IGNORE INTO vectors VALUES(?,?,?)", pending)
+    if pending:
+        with s.db:
+            # Inference happens outside the lock. A different writer may have won.
+            s.db.execute("BEGIN IMMEDIATE")
+            stored = s.db.execute(
+                "SELECT data FROM vectors WHERE model=? LIMIT 1", (client.key,)
+            ).fetchone()
+            if stored and len(json.loads(stored[0])) != width:
+                raise ValueError("embedding width changed during preparation")
+            s.db.executemany("INSERT OR IGNORE INTO vectors VALUES(?,?,?)", pending)
     return Prepared(rev, client.key, len(rows), len(texts), len(pending))
 
 
@@ -110,10 +129,15 @@ def nearest(
         raise RuntimeError("run embed for this revision and model first")
     if not keys:
         return []
-    values = client.encode([query])
-    if len(values) != 1:
-        raise ValueError("expected one query embedding")
-    q = unit(values[0])
+    try:
+        values = client.encode([query])
+        if not isinstance(values, list) or len(values) != 1:
+            raise ValueError("expected one query embedding")
+        q = unit(values[0])
+        if len(q) != len(known[keys[0]]):
+            raise ValueError("query embedding width changed")
+    except (ValueError, OverflowError) as exc:
+        raise ProviderError("invalid query embedding") from exc
     scores = [(p, cosine(q, known[k])) for p, k in zip(rows, keys, strict=True)]
     return sorted(
         (x for x in scores if x[1] >= min_cosine), key=lambda t: (-t[1], t[0].path, t[0].start)
