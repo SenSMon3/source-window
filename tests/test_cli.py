@@ -37,3 +37,20 @@ def test_saved(tmp_path, capsys):
             (tmp_path / "old.json").write_text(data)
         if args[0] == "check":
             assert json.loads(data)[0]["status"] == "unchanged"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        [{}],
+        ["text"],
+        [dict(path="a", revision="r", start=True, end=1, quote="x")],
+        [dict(path="a", revision="r", start=1, end=1, quote=None)],
+    ],
+)
+def test_malformed_saved_file(tmp_path, value, capsys):
+    f = tmp_path / "file.json"
+    f.write_text(json.dumps(value))
+    with pytest.raises(SystemExit):
+        main(["--db", str(tmp_path / "db"), "check", str(f)])
+    assert "Traceback" not in capsys.readouterr().err
