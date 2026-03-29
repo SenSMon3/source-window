@@ -19,6 +19,20 @@ def run(s: Store, a):
     if a.command == "diff":
         return s.diff(a.before, a.after)
     if a.command == "search":
+        if a.ranking:
+            from .ollama import Ollama
+            from .vectors import nearest, retrieve
+
+            client = Ollama(a.embed_model, a.embed_url)
+            if a.ranking == "dense":
+                return [
+                    {"passage": asdict(h), "similarity": v}
+                    for h, v in nearest(s, client, a.query, rev=a.revision, limit=a.limit)
+                ]
+            return [
+                asdict(x)
+                for x in retrieve(s, a.query, rev=a.revision, client=client, limit=a.limit)
+            ]
         return [asdict(cite(s, h)) for h in search(s, a.query, rev=a.revision, limit=a.limit)]
     if a.command == "check":
         from .cite import Citation, follow_rename
@@ -70,6 +84,9 @@ def parser():
     q.add_argument("query")
     q.add_argument("--revision")
     q.add_argument("--limit", type=int, default=5)
+    q.add_argument("--ranking", choices=("dense", "hybrid"))
+    q.add_argument("--embed-model", default="bge-m3")
+    q.add_argument("--embed-url", default="http://127.0.0.1:11434")
     check = sub.add_parser("check")
     check.add_argument("file", type=Path)
     check.add_argument("--revision")
