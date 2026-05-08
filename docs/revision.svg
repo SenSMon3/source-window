@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="-7 -8 463 166"
+     fill="none" stroke="#18376a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">Source Window</title>
+  <desc id="desc">A saved answer still says ten days. The new refund policy says three.</desc>
+  <style>
+    text {font:700 16px "Segoe UI",system-ui,sans-serif;text-anchor:middle;fill:#18376a;stroke:none}
+    #vOld,#vNew {font:700 19px Consolas,monospace}
+    .edition {font-size:14px}
+    #trail {animation:arrow 1.2s linear infinite}
+    #search {animation:compare 6s ease-in-out infinite}
+    #crossOut {stroke-dasharray:77;animation:strike 6s ease-in-out infinite}
+    #verdict {animation:appear 6s ease-in-out infinite}
+    #beam {opacity:0;animation:sweep 6s ease-in-out infinite}
+    @keyframes arrow {to {stroke-dashoffset:-18}}
+    @keyframes compare {
+      0%,19%,100% {transform:translate(99px,73px)}
+      36%,89% {transform:translate(222px,48px)}
+      55%,79% {transform:translate(338px,73px)}
+    }
+    @keyframes strike {0%,53%,99% {stroke-dashoffset:77} 62%,88% {stroke-dashoffset:0}}
+    @keyframes appear {0%,53%,98% {opacity:0} 60%,90% {opacity:1}}
+    @keyframes sweep {0%,19%,52%,74%,100% {opacity:0;transform:translateY(-16px)} 17%,70% {opacity:.8;transform:translateY(16px)}}
+    @media (prefers-reduced-motion: reduce) { * { animation:none !important } }
+  </style>
+  <rect x="-7" y="-8" width="463" height="166" rx="16" fill="#f5f7ff" stroke="none"/>
+  <defs>
+    <pattern id="fine" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V6" stroke="#8bace9" stroke-width="1.4"/></pattern>
+    <g id="sheet">
+      <rect x="-62" y="-48" width="114" height="113" rx="6" fill="url(#fine)" stroke="#85a4d8"/>
+      <path d="M-50-56H37L58-35V50Q58 56 52 56H-50Q-56 56-56 50V-50Q-56-56-50-56Z" fill="#fff"/>
+      <path d="M37-56V-35H58Z" fill="#dce9ff"/>
+      <path d="M-38-26h42m8 0h13m-63 59h47m6 0h25m-78 8h35" stroke="#aacedf" stroke-width="3.2"/>
+    </g>
+    <g id="lens">
+      <path d="M21 23l23 24" stroke-width="12"/>
+      <path d="M22 24l22 23" stroke="#5d8aef" stroke-width="7"/>
+      <circle r="30" stroke-width="6" fill="#cdeaff" fill-opacity=".16"/>
+      <circle r="30" stroke="#6c99ff" stroke-width="2"/>
+      <path d="M-22-6Q-18-19-7-21" stroke="#92bcea" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <circle cx="222" cy="70" r="62" fill="#e3eaff" stroke="none"/>
+  <g id="hints" stroke="#8ca4de" stroke-width="1.7">
+    <path d="M200 25v9m-4-5h8m28 78v8m-4-4h8m13-78v6m-3-3h6"/>
+    <circle cx="182" cy="102" r="2"/><circle cx="265" cy="57" r="2"/>
+  </g>
+  <path d="M16 128h415m-412-6h26m342-14h27m-19 5h8m-394-28h41m366-47h23" stroke="#abc6e4" stroke-width="1.5"/>
+  <g transform="translate(99 68)">
+    <use href="#sheet"/>
+    <text x="-38" y="-34" class="edition">v1</text>
+    <rect x="-43" y="-11" width="88" height="33" rx="6" fill="#ffebad" stroke="none"/>
+    <text id="vOld" y="12">10 d</text>
+  </g>
+  <path id="trail" d="M172 74h102m-9-9 10 9-10 9" stroke="#5675b7" stroke-width="2.8" stroke-dasharray="3 6"/>
+  <g transform="translate(338 68)">
+    <use href="#sheet" id="paperV2"/>
+    <text x="-38" y="-34" class="edition">v2</text>
+    <g id="focusLine">
+      <rect x="-43" y="-11" width="88" height="33" rx="6" id="highlighter" fill="#c2efdd" stroke="none"/>
+      <text id="vNew" y="12">3 d</text>
+    </g>
+  </g>
+  <g id="crossOut"><path d="M65 81l71-16" stroke-width="3" stroke="#d94d37"/></g>
+  <g id="search" transform="translate(338 73) scale(1.24)"><use href="#lens"/>
+    <path id="beam" d="M-21 0h42" stroke="#468de1" stroke-width="1.25"/>
+  </g>
+  <g id="verdict" transform="translate(-239 0)">
+    <circle cx="392" cy="35" r="16" id="disc" fill="#c34b3d"/>
+    <path id="mark" d="M386 29l12 12m0-12-12 12" stroke="white" stroke-width="3.2"/>
+  </g>
+</svg>
