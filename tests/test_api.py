@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+
 from source_window.api import create_app
 from source_window.http import ProviderError
 from source_window.store import Store

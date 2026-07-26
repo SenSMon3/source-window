@@ -2,6 +2,7 @@ import json
 
 import httpx
 import pytest
+
 from source_window.http import ProviderError, base_url, call
 from source_window.ollama import Ollama
 from source_window.provider import Selector

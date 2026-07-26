@@ -1,4 +1,5 @@
 import pytest
+
 from source_window.text import Source, lines, load_folder, split, terms
 
 

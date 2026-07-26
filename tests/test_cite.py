@@ -1,6 +1,7 @@
 from dataclasses import replace
 
 import pytest
+
 from source_window.cite import cite, follow_rename, inspect, verify
 from source_window.store import Store, search
 from source_window.text import Source
