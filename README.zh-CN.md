@@ -1,16 +1,17 @@
 # Source Window
 
-[English](README.md)
+用命令行核对答案里的引用。Source Window 把 Markdown 和文本文件的每次导入都存进 SQLite，之后还能查到当时引用了哪一版、哪几行。
 
-客服手册把退款期限从十个工作日改成了三个。旧答案里的链接还能打开，承诺的期限却已经错了。Source Window 保存引用的原文、版本、文件和行号，文档更新后再逐条核对。
+[English](README.md) · [逐条对比 6 种改动](https://sensmon3.github.io/source-window/?lang=zh) · [查看 36 次检索](https://sensmon3.github.io/source-window/?lang=zh#results)
 
-<p align="center">
-  <a href="https://sensmon3.github.io/source-window/?lang=zh"><img src="docs/revision.svg" width="500" alt="退款期限从十个工作日改为三个，旧答案需要更新。"></a>
-</p>
+## 同一个文件，同一行，退款期限变了
 
-[对比六种改动](https://sensmon3.github.io/source-window/?lang=zh) · [查看 36 条检索记录](https://sensmon3.github.io/source-window/?lang=zh#results)
+```diff
+- Refunds reach the original payment method within ten business days.
++ Refunds reach the original payment method within three business days.
+```
 
-## 在本地核对一条引用
+上面两句都在 `returns.md` 第 4 行。先从[旧手册](examples/v1/returns.md#L4)保存搜索结果，再导入[新手册](examples/v2/returns.md#L4)核对。
 
 需要 Python 3.11 或更高版本和带 FTS5 的 SQLite。这个例子不需要模型或密钥。
 

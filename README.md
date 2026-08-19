@@ -1,18 +1,19 @@
 # Source Window
 
-[简体中文](README.zh-CN.md)
+A CLI for checking citations after the source files change. Index Markdown or plain text in SQLite and keep the revision, path and lines behind each quote.
 
-A refund policy changed from ten days to three. The link still works, but the answer is wrong. Source Window checks a saved quote against the latest file and shows what changed.
+[简体中文](README.zh-CN.md) · [Compare six edits](https://sensmon3.github.io/source-window/) · [Inspect 36 searches](https://sensmon3.github.io/source-window/#results)
 
-<p align="center">
-  <a href="https://sensmon3.github.io/source-window/"><img src="docs/revision.svg" width="500" alt="The refund policy changed from ten business days to three."></a>
-</p>
+## Same file, same line, different refund policy
 
-[Compare six edits](https://sensmon3.github.io/source-window/) · [Inspect 36 retrieval queries](https://sensmon3.github.io/source-window/#results)
+```diff
+- Refunds reach the original payment method within ten business days.
++ Refunds reach the original payment method within three business days.
+```
 
-## Try it locally
+Both sentences are on line 4 of `returns.md`. Save a search against the [old handbook](examples/v1/returns.md#L4), then check it against the [new one](examples/v2/returns.md#L4).
 
-Use Python 3.11+ with SQLite FTS5. The example runs without a model or an API key.
+Run from the checkout with Python 3.11+ and SQLite FTS5. No model or API key needed.
 
 ```sh
 python -m pip install .
