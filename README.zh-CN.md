@@ -78,3 +78,7 @@ python -m uvicorn source_window.api:factory --factory --host 127.0.0.1 --port 83
 ```
 
 先为一个文件夹建立索引。HTTP 服务会以只读方式打开已有数据库。服务没有鉴权，请只监听本机地址。[接口示例](API.md)包括模型配置、指定版本查询和引用核对。`evaluation.demo` 会更新[离线演示](docs/index.html)的数据。
+
+## 许可
+
+原创代码采用 [PolyForm Noncommercial 1.0.0](LICENSE.md)。协议允许范围以外的商用需另行授权。适用范围和署名见 [NOTICE](NOTICE)。

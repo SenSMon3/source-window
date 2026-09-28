@@ -78,3 +78,7 @@ python -m uvicorn source_window.api:factory --factory --host 127.0.0.1 --port 83
 ```
 
 Index a folder first. The HTTP service opens the existing database read-only. It has no authentication. Keep it on loopback. The [API examples](API.md) cover model settings, pinned queries and checks. `evaluation.demo` refreshes the offline data in [docs](docs/index.html).
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md) applies to the original code. Commercial use outside its terms requires separate permission. See [NOTICE](NOTICE) for scope and attribution.
