@@ -8,6 +8,16 @@ class ProviderError(RuntimeError):
     pass
 
 
+def unique(items):
+    if len(items) != len(dict(items)):
+        raise ValueError("duplicate fields")
+    return dict(items)
+
+
+def nonfinite(_):
+    raise ValueError("non-finite number")
+
+
 def base_url(url: str) -> str:
     parsed = urlsplit(url)
     if (
@@ -44,8 +54,10 @@ def call(
                     if len(data) + len(b) > max_bytes:
                         raise ProviderError("provider response too large")
                     data.extend(b)
-        result = json.loads(data)
-        if not isinstance(result, dict):
+        result = json.loads(
+            data.decode("utf-8"), object_pairs_hook=unique, parse_constant=nonfinite
+        )
+        if not isinstance(result, dict) or "error" in result:
             raise ProviderError("expected a JSON object")
         return result
     except (ValueError, httpx.HTTPError, RecursionError) as exc:
