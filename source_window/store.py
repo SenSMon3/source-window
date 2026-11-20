@@ -1,6 +1,7 @@
 import json
 import re
 import sqlite3
+import time
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -48,20 +49,41 @@ CREATE TABLE IF NOT EXISTS active(
 """
 
 
+_LOCK_TIMEOUT = 10
+
+
+def _enable_wal(db: sqlite3.Connection):
+    # SQLite may skip its busy handler when two first-time writers upgrade the journal.
+    deadline = time.monotonic() + _LOCK_TIMEOUT
+    while True:
+        try:
+            db.execute("PRAGMA journal_mode=WAL").fetchone()
+            return
+        except sqlite3.OperationalError as exc:
+            remaining = deadline - time.monotonic()
+            if exc.sqlite_errorcode != sqlite3.SQLITE_BUSY or remaining <= 0:
+                raise
+            time.sleep(min(remaining, 0.01))
+
+
 class Store:
     def __init__(self, path: Path | str, *, readonly=False):
         if readonly:
             uri = Path(path).resolve().as_uri() + "?mode=ro"
-            self.db = sqlite3.connect(uri, uri=True, timeout=10)
+            self.db = sqlite3.connect(uri, uri=True, timeout=_LOCK_TIMEOUT)
         else:
-            self.db = sqlite3.connect(path, timeout=10)
-        self.db.row_factory = sqlite3.Row
-        self.db.execute("PRAGMA foreign_keys=ON")
-        if readonly:
-            self.db.execute("PRAGMA query_only=ON")
-            return
-        self.db.execute("PRAGMA journal_mode=WAL")
-        self.db.executescript(_SCHEMA)
+            self.db = sqlite3.connect(path, timeout=_LOCK_TIMEOUT)
+        try:
+            self.db.row_factory = sqlite3.Row
+            self.db.execute("PRAGMA foreign_keys=ON")
+            if readonly:
+                self.db.execute("PRAGMA query_only=ON")
+            else:
+                _enable_wal(self.db)
+                self.db.executescript(_SCHEMA)
+        except BaseException:
+            self.db.close()
+            raise
 
     def __enter__(self):
         return self
