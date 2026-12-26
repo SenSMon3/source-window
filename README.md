@@ -1,8 +1,12 @@
 # Source Window
 
-The refund policy used to say ten days. Now it says three. A link to the right file still works, even when the answer quoting it is wrong.
+[简体中文](README.zh-CN.md)
 
-Source Window saves the text, revision, file and line range behind a quote. Run it again after a document update to see which quotes still hold.
+A refund policy changed from ten days to three. The link still works, but the answer is wrong. Source Window checks a saved quote against the latest file and shows what changed.
+
+<p align="center">
+  <a href="https://sensmon3.github.io/source-window/"><img src="docs/revision.svg" width="500" alt="The refund policy changed from ten business days to three."></a>
+</p>
 
 [Compare six edits](https://sensmon3.github.io/source-window/) · [Inspect 36 retrieval queries](https://sensmon3.github.io/source-window/#results)
 

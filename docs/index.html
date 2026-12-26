@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Source Window · Citation review</title>
+  <title data-cn="Source Window · 引用核对">Source Window · Citation review</title>
   <link rel="stylesheet" href="viewer.css">
   <script defer src="records.js"></script>
+  <script defer src="locale.js"></script>
   <script defer src="viewer.js"></script>
 </head>
 <body>
@@ -20,35 +21,98 @@
       </svg>
       Source Window
     </div>
-    <nav aria-label="View">
-      <button id="show-review" aria-pressed="true">Citation review</button>
-      <button id="show-eval" aria-pressed="false">Retrieval results</button>
+    <nav aria-label="View" data-cn-label="页面">
+      <button id="show-review" aria-pressed="true" data-cn="引用核对">Citation review</button>
+      <button id="show-eval" aria-pressed="false" data-cn="检索结果">Retrieval results</button>
     </nav>
     <a class="external" href="https://github.com/SenSMon3/source-window">GitHub <span aria-hidden="true">↗</span></a>
+    <button type="button" id="language" lang="zh-CN">中文</button>
   </div>
 </header>
 <main class="wrap">
   <section id="review">
     <div class="lead">
       <div>
-        <h1>Citation review</h1>
-        <p>Check six saved quotes against an updated support handbook.</p>
-      </div>
-      <div class="editions" title="Content IDs for the two sample revisions">
+        <h1 data-cn="这段引用还准确吗？">Is the quote still accurate?</h1>
+        <div class="editions" data-cn-title="两次修订的内容标识" title="Content IDs for the two sample revisions">
         <span>v1 <code id="a"></code></span><span aria-hidden="true">→</span><span>v2 <code id="b"></code></span>
+        </div>
       </div>
+<figure class="scan" aria-label="Compare two revisions" data-cn-label="对照两个版本">
+  <svg id="atlas" viewBox="0 0 449 149" fill="none" stroke="#18376a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
+    <defs>
+      <pattern id="fine" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V6" stroke="#8bace9" stroke-width="1.4"/></pattern>
+      <g id="sheet">
+        <rect x="-62" y="-48" width="114" height="113" rx="6" fill="url(#fine)" stroke="#85a4d8"/>
+        <path d="M-50-56H37L58-35V50Q58 56 52 56H-50Q-56 56-56 50V-50Q-56-56-50-56Z" fill="#fff"/>
+        <path d="M37-56V-35H58Z" fill="#dce9ff"/>
+        <path d="M-38-26h42m8 0h13m-63 59h47m6 0h25m-78 8h35" stroke="#aacedf" stroke-width="3.2"/>
+      </g>
+      <g id="lens">
+        <path d="M21 23l23 24" stroke-width="12"/>
+        <path d="M22 24l22 23" stroke="#5d8aef" stroke-width="7"/>
+        <circle r="30" stroke-width="6" fill="#cdeaff" fill-opacity=".16"/>
+        <circle r="30" stroke="#6c99ff" stroke-width="2"/>
+        <path d="M-22-6Q-18-19-7-21" stroke="#92bcea" stroke-width="2.5"/>
+      </g>
+    </defs>
+    <circle cx="222" cy="70" r="62" fill="#e3eaff" stroke="none"/>
+    <g id="hints" stroke="#8ca4de" stroke-width="1.7">
+      <path d="M200 25v9m-4-5h8m28 78v8m-4-4h8m13-78v6m-3-3h6"/>
+      <circle cx="182" cy="102" r="2"/><circle cx="265" cy="57" r="2"/>
+    </g>
+    <path d="M16 128h415m-412-6h26m342-14h27m-19 5h8m-394-28h41m366-47h23" stroke="#abc6e4" stroke-width="1.5"/>
+    <g transform="translate(99 68)">
+      <use href="#sheet"/>
+      <text x="-38" y="-34" class="edition">v1</text>
+      <rect x="-43" y="-11" width="88" height="33" rx="6" fill="#ffebad" stroke="none"/>
+      <text id="vOld" y="12">10 days</text>
+    </g>
+    <path id="trail" d="M172 74h102m-9-9 10 9-10 9" stroke="#5675b7" stroke-width="2.8" stroke-dasharray="3 6"/>
+    <g transform="translate(338 68)">
+      <use href="#sheet" id="paperV2"/>
+      <text x="-38" y="-34" class="edition">v2</text>
+      <g id="focusLine">
+        <rect x="-43" y="-11" width="88" height="33" rx="6" id="highlighter" stroke="none"/>
+        <text id="vNew" y="12">3 days</text>
+      </g>
+    </g>
+    <g id="crossOut"><path d="M65 81l71-16" stroke-width="3" stroke="#d94d37"/></g>
+    <g id="search"><use href="#lens"/>
+      <path id="beam" d="M-21 0h42" stroke="#468de1" stroke-width="1.25"/>
+    </g>
+    <g id="verdict">
+      <circle cx="392" cy="35" r="16" id="disc"/>
+      <path id="mark" d="M385 35l5 5 9-11" stroke="white" stroke-width="3.2"/>
+    </g>
+  </svg>
+  <figcaption>
+    <button type="button" id="motion"></button>
+    <div class="scan-result"><span id="scanText"></span>
+      <input id="seek" type="range" min="0" max="100" value="100" aria-label="Move the lens" data-cn-label="拖动放大镜">
+    </div>
+    <div class="step">
+      <button id="prev" aria-label="Previous citation" data-cn-label="上一条引文">←</button>
+      <button id="next" aria-label="Next citation" data-cn-label="下一条引文">→</button>
+    </div>
+  </figcaption>
+  <div id="matches"></div>
+</figure>
     </div>
     <div class="desk">
-      <aside aria-label="Examples">
-        <div class="section-label">Saved citations <span>06</span></div>
+      <aside aria-label="Examples" data-cn-label="示例">
+        <div class="section-label"><span data-cn="已保存的引文">Saved citations</span> <span>06</span></div>
         <div id="list"></div>
-        <select aria-label="Saved citation" id="mobile"></select>
+        <select aria-label="Saved citation" data-cn-label="已保存的引文" id="mobile"></select>
       </aside>
-      <article aria-live="polite">
+      <details class="originals">
+        <summary data-cn="对照引文和两版原文">Compare the quote with both files</summary>
+        <article aria-live="polite">
         <div class="question">
           <div class="meta"><span class="key" id="index"></span><span class="status" id="state"></span></div>
           <blockquote id="quote"></blockquote>
           <div class="muted" id="reference"></div>
+          <div id="theSource"></div>
         </div>
         <div class="docs">
           <section><h2><span class="rev">v1</span><span id="file-a"></span></h2><div id="before" class="text"></div></section>
@@ -60,29 +124,26 @@
         </div>
         <div class="actionbar">
           <button id="expand" aria-expanded="false">Show full files</button>
-          <label id="matches"></label>
-          <div class="step">
-            <button id="prev" aria-label="Previous citation">←</button>
-            <button id="next" aria-label="Next citation">→</button>
-          </div>
+          <button id="raw"></button>
         </div>
-      </article>
+        </article>
+      </details>
     </div>
   </section>
   <section id="evaluation" hidden>
     <div class="lead">
-      <div><h1>Retrieval results</h1><p>Where did the passage containing the expected line rank?</p></div>
-      <select id="set" aria-label="Question set"><option value="check">12 check questions</option><option value="cases">24 development questions</option></select>
+      <div><h1 data-cn="检索结果">Retrieval results</h1><p data-cn="包含目标原句的段落，在检索结果里排第几？">Where did the passage containing the expected line rank?</p></div>
+      <select id="set" aria-label="Question set" data-cn-label="问题集"><option value="check" data-cn="核验集 · 12 题">12 check questions</option><option value="cases" data-cn="开发集 · 24 题">24 development questions</option></select>
     </div>
     <div class="metrics" id="metrics"></div>
-    <div class="bar-filters"><h2>Question log</h2>
-    <select id="filter" aria-label="Question type"><option value="all">All questions</option><option value="literal">Literal</option><option value="paraphrase">Paraphrase</option><option value="cross">Cross-language</option><option value="miss">Hybrid outside first place</option></select></div>
+    <div class="bar-filters"><h2 data-cn="逐题查看">Question log</h2>
+    <select id="filter" aria-label="Question type" data-cn-label="问题类型"><option value="all" data-cn="全部问题">All questions</option><option value="literal" data-cn="原词查询">Literal</option><option value="paraphrase" data-cn="改写查询">Paraphrase</option><option value="cross" data-cn="跨语言查询">Cross-language</option><option value="miss" data-cn="混合检索未排第一">Hybrid outside first place</option></select></div>
     <div id="scores"></div>
-    <p class="hint">Expand a row to read the expected line. A dash means the passage missed the top five. Both sets use v2. The development set informed the ranking rules.</p>
+    <p class="hint" data-cn="展开问题可查看对应原句。为方便复核，问题保留检索时的原文。“—”表示未进入前五名。两组都使用 v2，开发集用于调整排序规则。">Expand a row to read the expected line. A dash means the passage missed the top five. Both sets use v2. The development set informed the ranking rules.</p>
   </section>
   <footer>
-    <span>Offline sample · SQLite FTS5 <span aria-hidden="true">/</span> BGE-M3</span>
-    <a href="https://github.com/SenSMon3/source-window/tree/main/evaluation">Run the checks <span aria-hidden="true">↗</span></a>
+    <span><span data-cn="离线样例">Offline sample</span> · SQLite FTS5 <span aria-hidden="true">/</span> BGE-M3</span>
+    <a href="https://github.com/SenSMon3/source-window/tree/main/evaluation"><span data-cn="运行评测">Run the checks</span> <span aria-hidden="true">↗</span></a>
   </footer>
 </main>
 </body>
