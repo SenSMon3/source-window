@@ -86,3 +86,62 @@ function illustration(button, draw, duration = 8000) {
     refresh: update
   };
 }
+
+// Keep ordinary links usable with the keyboard, in a new tab or as a copied URL.
+(() => {
+  const nav = document.querySelector(".demo-links");
+  const trigger = nav.querySelector(".demo-switch");
+  const list = nav.querySelector(".demo-list");
+  const links = [...list.querySelectorAll("a")];
+  function setOpen(open) {
+    list.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) list.scrollTop = 0;
+  }
+  function updateLinks() {
+    for (const a of nav.querySelectorAll("a")) {
+      a.search = locale.zh ? "?lang=zh" : "";
+    }
+    setOpen(false);
+  }
+  trigger.addEventListener("click", () => setOpen(list.hidden));
+  nav.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    // Arrow shortcuts on the recording must not run while choosing a demo.
+    if (key.startsWith("Arrow")) event.stopPropagation();
+    if (key === "Escape" && !list.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      trigger.focus();
+      return;
+    }
+    if (event.target === trigger && (key === "ArrowDown" || key === "ArrowUp")) {
+      event.preventDefault();
+      setOpen(true);
+      links[key === "ArrowDown" ? 0 : links.length - 1].focus();
+      return;
+    }
+    const i = links.indexOf(event.target);
+    if (i < 0) return;
+    const next = {
+      ArrowDown: (i + 1) % links.length,
+      ArrowUp: (i + links.length - 1) % links.length,
+      Home: 0,
+      End: links.length - 1
+    }[key];
+    if (next !== undefined) {
+      event.preventDefault();
+      links[next].focus();
+    }
+  });
+  function dismiss(event) {
+    if (!list.hidden && !nav.contains(event.target)) setOpen(false);
+  }
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", dismiss);
+  document.addEventListener("languagechange", updateLinks);
+  window.addEventListener("pageshow", updateLinks);
+  updateLinks();
+})();
