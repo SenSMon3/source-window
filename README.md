@@ -1,19 +1,19 @@
 # Source Window
 
-A CLI for checking citations after the source files change. Index Markdown or plain text in SQLite and keep the revision, path and lines behind each quote.
-
-[简体中文](README.zh-CN.md) · [Compare six edits](https://sensmon3.github.io/source-window/) · [Inspect 36 searches](https://sensmon3.github.io/source-window/#results)
-
-## Same file, same line, different refund policy
+Source Window is a CLI for checking whether a quote still appears in a Markdown or text file after an edit.
 
 ```diff
 - Refunds reach the original payment method within ten business days.
 + Refunds reach the original payment method within three business days.
 ```
 
-Both sentences are on line 4 of `returns.md`. Save a search against the [old handbook](examples/v1/returns.md#L4), then check it against the [new one](examples/v2/returns.md#L4).
+That's line 4 of `returns.md` in [v1](examples/v1/returns.md#L4) and [v2](examples/v2/returns.md#L4). A link to the file still works. `source-window check` reports `changed` because the original quote is gone.
 
-Run from the checkout with Python 3.11+ and SQLite FTS5. No model or API key needed.
+[Check a refund quote](https://sensmon3.github.io/demos/refund/?lang=en) · [Six examples](https://sensmon3.github.io/source-window/) · [Search results](https://sensmon3.github.io/source-window/#results) · [简体中文](README.zh-CN.md)
+
+## Recheck a saved search
+
+You'll need Python 3.11+ and SQLite with FTS5. Run this from the checkout. The default search needs no model or API key.
 
 ```sh
 python -m pip install .
@@ -24,25 +24,35 @@ source-window check saved.json
 source-window ask "How long do refunds take?"
 ```
 
-The check reports `changed`. The last command reads `returns.md`, line 4 in v2.
+`saved.json` contains the citation from v1. The last command reads the current revision from SQLite and quotes the updated policy.
 
 > Refunds reach the original payment method within three business days.
 
-The CLI uses `library.sqlite` in the working directory. Put `--db PATH` before the command to choose another file. `history` lists content IDs. `diff OLD_ID` lists file changes. `checkout ID` moves the active pointer without deleting later revisions.
-
-| Check | Meaning |
+| `check` result | What matched |
 | --- | --- |
-| unchanged | Same text at the same file and lines. |
-| moved | One exact match elsewhere in the file. |
-| renamed | The old path is gone. One other file has the exact original contents. |
-| ambiguous | More than one possible destination. |
-| changed | The path exists but the exact quote is gone. |
-| removed | The path disappeared and there is no identical file. |
-| invalid | The supplied quote does not match its original source. |
+| `unchanged` | Same path, lines and text. |
+| `moved` | One exact match at a different location in the same file. |
+| `renamed` | The old path disappeared and one other file has identical contents. |
+| `ambiguous` | More than one possible destination. |
+| `changed` | The file still exists, but the quote is gone. |
+| `removed` | The old path disappeared and no identical file remains. |
+| `invalid` | The citation didn't match the revision it claimed to quote. |
 
-## Search across languages
+Check the surrounding heading before accepting a match. A sentence moved from “Returns” to “Preorders” may mean something different.
 
-With Ollama running locally and `bge-m3` installed, use the v2 collection from above.
+## Work with older revisions
+
+By default, `source-window` creates `library.sqlite` in the current directory. Keep it outside the source folder. Use `--db PATH` before the subcommand to select another database.
+
+- `history` lists revision IDs.
+- `diff OLD_ID` shows which files changed.
+- `checkout ID` switches the active revision and keeps the later ones.
+
+An import writes all files and switches the active revision in one transaction. Each revision has its own FTS5 table so new edits leave earlier BM25 scores intact.
+
+## Search in another language
+
+Start Ollama with `bge-m3` installed. These queries use the English v2 handbook from the first example.
 
 ```sh
 source-window embed
@@ -50,25 +60,29 @@ source-window search "退款到原支付方式需要多久？" --ranking dense
 source-window search "退款到原支付方式需要多久？" --ranking hybrid
 ```
 
-The default search returns citations that `check` can read. Either `--ranking` option returns a diagnostic trace instead. On the 12 [check questions](evaluation/README.md), dense search put the target passage first 11 times, hybrid 10 and FTS5 8.
+The `--ranking` options above print a ranking trace. To produce a file you can pass to `check`, omit `--ranking`.
 
-`ask` normally picks a line by word overlap. To let a local model pick a line, pass a Chat Completions base URL that supports JSON Schema. This example uses [Model Ferry](https://github.com/SenSMon3/model-ferry) with a `local-chat` route.
+Across [12 check questions](evaluation/README.md), the target passage ranked first 11 times with BGE-M3, 10 with hybrid search and 8 with FTS5. [Inspect all 36 searches](https://sensmon3.github.io/source-window/#results), including the development set.
+
+### Select a line with a model
+
+`ask` normally picks a line by word overlap. You can point it at a Chat Completions endpoint that supports JSON Schema. This example uses [Model Ferry](https://github.com/SenSMon3/model-ferry) and its `local-chat` route.
 
 ```sh
 source-window ask "How long do refunds take?" --embed-model bge-m3 --chat-url http://127.0.0.1:8311/v1 --model local-chat
 ```
 
-The model receives the question and up to 12 candidate lines. It can select one label or abstain. The program reads the displayed quote from SQLite. A valid quote can still be irrelevant. Use trusted endpoints for private text. Set `SOURCE_WINDOW_TOKEN` only if the configured chat provider requires a bearer key.
+The model gets your question and up to 12 candidate lines. It can pick a label or abstain. Source Window fetches the actual text from SQLite, so the quote is exact even when the model picks an irrelevant line. Send private text only to trusted endpoints. Set `SOURCE_WINDOW_TOKEN` if the chat service requires a bearer key.
 
-## What gets stored
+## Storage limits
 
-Each import reads UTF-8 `.md` and `.txt` files, skips hidden paths and symlinks, and normalizes line endings. Limits are 2 MB per file and 32 MB per collection. Keep the database outside the source folder. A write transaction publishes all files and the active pointer together.
+Imports read UTF-8 `.md` and `.txt` files up to 2 MB each and 32 MB per collection. Hidden paths and symlinks are skipped. Line endings are normalized. The Markdown parser recognizes ATX headings and paragraphs separated by blank lines. It keeps long lines for citation checks, but `ask` skips lines over 480 characters.
 
-Every revision has its own FTS5 table so later edits cannot change old BM25 scores. Unchanged body text and embeddings are reused. Vectors are keyed by model digest and passage text including headings. Search scans vectors in memory. This is practical for a handbook. Keeping many revisions costs disk space.
+Unchanged text and embeddings are reused. The vector cache key includes the model digest and the passage with its headings. Search scans vectors in memory. This works well for small handbooks. Keeping more revisions takes more disk space.
 
-Markdown handling covers ATX headings and blank-line paragraphs. Long lines stay intact for citation checks. The answer picker skips lines over 480 characters. An identical line under a different heading can mean something new, so review the context before approving an edit.
+## HTTP service and tests
 
-## API and tests
+Index a directory first. The server opens the database read-only and has no authentication. Bind it to loopback.
 
 ```sh
 python -m pip install -e ".[server,dev]"
@@ -77,7 +91,7 @@ python -m evaluation.demo
 python -m uvicorn source_window.api:factory --factory --host 127.0.0.1 --port 8314
 ```
 
-Index a folder first. The HTTP service opens the existing database read-only. It has no authentication. Keep it on loopback. The [API examples](API.md) cover model settings, pinned queries and checks. `evaluation.demo` refreshes the offline data in [docs](docs/index.html).
+[API examples](API.md) cover pinned queries, model settings and citation checks. `evaluation.demo` updates the [offline demo](docs/index.html). See [CONTRIBUTING.md](CONTRIBUTING.md) for a smaller test run.
 
 ## License
 

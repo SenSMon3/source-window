@@ -41,13 +41,15 @@ const locale = (() => {
 })();
 
 // One clock for the drawing and its caption. The page's recording stays untouched.
-function illustration(button, draw, duration = 8000) {
+function illustration(button, draw, duration = 8000, once = false) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let running = !reduce.matches;
   let phase = running ? 0 : 1;
   let handle = 0, origin = 0;
   function tick(now) {
-    phase = (Math.max(0, now - origin) / duration) % 1;
+    const elapsed = Math.max(0, now - origin) / duration;
+    if (once && elapsed >= 1) return seek(1);
+    phase = elapsed % 1;
     draw(phase);
     handle = requestAnimationFrame(tick);
   }

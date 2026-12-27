@@ -81,6 +81,7 @@
         <span>v1 <code id="a"></code></span><span aria-hidden="true">→</span><span>v2 <code id="b"></code></span>
         </div>
       </div>
+      <div class="review-stage">
 <figure class="scan" aria-label="Compare two revisions" data-cn-label="对照两个版本">
   <svg id="atlas" viewBox="0 0 449 149" fill="none" stroke="#18376a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
     <defs>
@@ -139,8 +140,27 @@
       <button id="next" aria-label="Next citation" data-cn-label="下一条引文">→</button>
     </div>
   </figcaption>
-  <div id="matches"></div>
 </figure>
+        <section id="proof" aria-label="Try an edit" data-cn-label="试改引文">
+          <div class="proof-nav">
+            <span id="proof-label"></span>
+            <div id="editions" role="group" aria-label="Inspect a revision" data-cn-label="选择版本">
+              <button id="inspect-v1" type="button">v1</button>
+              <button id="inspect-v2" type="button">v2</button>
+            </div>
+          </div>
+          <div class="proof-body">
+            <p id="draft"></p>
+            <div id="location"></div>
+            <div id="matches"></div>
+          </div>
+          <div class="proof-actions">
+            <button type="button" id="apply-fix"></button>
+            <button type="button" id="open-source" data-cn="查看依据 ↗">Show evidence ↗</button>
+          </div>
+          <div role="status" id="edit-result" class="sr-only"></div>
+        </section>
+      </div>
     </div>
     <div class="desk">
       <aside aria-label="Examples" data-cn-label="示例">

@@ -77,12 +77,87 @@ function translated(line) {
   return locale.zh && !original ? handbook[line] ?? line : line;
 }
 function lineNo(n) { return t("Line " + n, "第 " + n + " 行"); }
+// Only the draft is editable. The saved quotation and both source files stay
+// intact so the reader can check any proposed edit against the recorded lines.
+let previewing = false;
+let lensEdition = 1;
+const lineRef = (file, n) => file + " · L" + n;
+
+function changedWords(saved, replacement) {
+  // Keep English words intact. In the handbook translation, the edit can be
+  // just a single character. Compare text in the language currently on screen.
+  const tokens = value => value.match(/[a-z]+|\d+|[\s\S]/giu) || [];
+  const old = tokens(saved), next = tokens(replacement);
+  let i = 0, j = 0;
+  while (i < old.length && old[i] === next[i]) i++;
+  while (i+j < Math.min(old.length,next.length) && old[old.length-1-j] === next[next.length-1-j]) j++;
+  return [
+    old.slice(0,i).join(""), old.slice(i,old.length-j).join(""),
+    next.slice(i,next.length-j).join(""), old.slice(old.length-j).join("")
+  ];
+}
+
+function proof() {
+  const item = examples[current];
+  const {status, matches, path, line, target, after} = item;
+  const latest = lensEdition === 2;
+  const old = translated(item.quote);
+  const n = matches[selected] ?? line;
+  const lines = after?.split("\n");
+  const from = lineRef(path,line), to = lines && lineRef(target,n);
+  const draft = $("draft"), where = $("location");
+  const v2 = latest || previewing;
+  const moved = status === "moved" || status === "renamed";
+  $("proof").dataset.state = previewing ? "edited" : latest ? status : "saved";
+  $("inspect-v1").setAttribute("aria-pressed",!v2);
+  $("inspect-v2").setAttribute("aria-pressed",v2);
+  $("proof-label").textContent = previewing ? t("Local preview","修改预览")
+    : latest ? t("Quote check","引文核对") : t("Saved quote","原引文");
+  draft.replaceChildren();
+  where.replaceChildren();
+  if (status === "changed") {
+    const [prefix, was, now, suffix] = changedWords(old,translated(lines[n-1]));
+    draft.append(prefix);
+    if (!v2) draft.append(el("mark",was));
+    else {
+      if (previewing) draft.append(el("ins",now));
+      else {
+        const pair = el("span","","correction");
+        pair.append(el("del",was)," → ",el("ins",now));
+        draft.append(pair);
+      }
+    }
+    draft.append(suffix);
+  } else if (status === "removed" && v2) {
+    draft.append(previewing ? t("No quote. The trial length needs a new source.","这条引文已移除。试用时长还需要新出处。") : el("del",old));
+  } else draft.textContent = old;
+
+  if (!v2) where.textContent = from;
+  else if (status === "removed") where.textContent = t("Missing in v2","新版已删除") + " · " + path;
+  else if (status === "ambiguous") {
+    const section = lines.slice(0,n-1).findLast(value => value.startsWith("## "));
+    where.textContent = to + " · " + translated(section).replace(/^## /,"");
+  } else if (moved && !previewing) where.append(el("del",from)," → ",el("ins",to));
+  else where.textContent = to;
+
+  const actions = {
+    changed: t("Use the new wording","换成新原文"),
+    moved: t("Use line " + n,"改引第 " + n + " 行"),
+    renamed: t("Use " + target,"改引 " + target),
+    ambiguous: t("Try line " + n,"试用第 " + n + " 行"),
+    removed: t("Remove quote","移除引文"),
+    unchanged: t("Keep the quote","保留引文")
+  };
+  $("apply-fix").textContent = previewing ? t("Undo preview","撤销预览") : actions[status];
+  if (previewing && status === "unchanged") where.append(t(" · Verified"," · 核对通过"));
+}
+
 function scan(p) {
   const item = examples[current];
   const target = item.matches[selected] ?? item.line;
   const originalLine = "L" + item.line, newLine = "L" + target;
   const symbols = {
-    changed: [t("10 days","10 天"),t("3 days","3 天"),t("The policy changed","退款期限变了")],
+    changed: [t("10 days","10 天"),t("3 days","3 天"),t("10 → 3 business days","10 个工作日 → 3 个工作日")],
     moved: [originalLine, newLine, t("Same text, new line","原句移到了第 " + target + " 行")],
     renamed: [item.path.replace(".md",""),item.target.replace(".md",""),t("Same file, new name","文件改了名，内容没变")],
     ambiguous: [originalLine,newLine,t("Two matches. Check " + newLine,"两处匹配，当前看第 " + target + " 行")],
@@ -97,7 +172,13 @@ function scan(p) {
   const shift = item.status === "moved" || uncertain ? (target > 4 ? 14 : -12) : 0;
   const u = Math.min(1, Math.max(0, (p-.18)/.42)), x = u*u*(3-2*u);
   const ended = p >= .68;
+  const edition = x < .5 ? 1 : 2;
+  if (edition !== lensEdition) {
+    lensEdition = edition;
+    proof();
+  }
   $("seek").value = Math.round(p*100);
+  $("seek").setAttribute("aria-valuetext", (edition === 1 ? "v1 · " + a : "v2 · " + b));
   $("beam").setAttribute("transform","translate(0 "+(15*Math.sin(p*8*Math.PI))+")");
   $("beam").style.opacity = u>0 && u<1 || ended ? 0 : .7;
   $("trail").setAttribute("stroke-dashoffset",-x*54);
@@ -120,8 +201,37 @@ function scan(p) {
   $("mark").setAttribute("d",stale?"M386 29l12 12m0-12-12 12":uncertain?"M392 27v9m0 6v1":"M385 35l5 5 9-11");
   text("scanText",ended?result:p<.24?t("Read the saved quote","读取旧引文"):t("Look for it in v2","在新版中查找"));
 }
-const lens = illustration($("motion"),scan,5700);
-$("seek").oninput = () => lens.seek(Number($("seek").value)/100);
+const once = new URLSearchParams(location.search).get("play") === "1";
+const lens = illustration($("motion"),scan,once ? 4100 : 5700,once);
+function compareAt(p) {
+  const wasEdited = previewing;
+  previewing = false;
+  lens.seek(p);
+  if (wasEdited) proof();
+}
+$("seek").oninput = () => compareAt(Number($("seek").value)/100);
+$("inspect-v1").onclick = () => compareAt(0);
+$("inspect-v2").onclick = () => compareAt(1);
+$("apply-fix").onclick = () => {
+  previewing = !previewing;
+  lens.seek(previewing ? 1 : 0);
+  proof();
+  $("edit-result").textContent = [$("proof-label"), $("draft"), $("location")].map(d=>d.textContent).join(" · ");
+};
+$("motion").addEventListener("click",()=>{
+  previewing = false;
+  proof();
+});
+$("open-source").onclick = () => {
+  const evidence = document.querySelector(".originals");
+  evidence.open = true;
+  const line = document.querySelector("#after .selected, #after .found, #after .none")
+    || evidence.querySelector("summary");
+  line.tabIndex = -1;
+  line.focus({preventScroll:true});
+  (matchMedia("(max-width:650px)").matches ? line : evidence)
+    .scrollIntoView({block: line === evidence || innerWidth > 650 ? "start" : "center"});
+};
 
 // Dragging either sheet puts the magnifier under the pointer. A keyboard range
 // offers the same interaction without requiring precise pointing.
@@ -133,7 +243,7 @@ function inspect(event) {
   const x = Math.max(0,Math.min(1,(local.x-99)/239));
   // Inverse of the smoothstep used for the lens path.
   const u = .5 - Math.sin(Math.asin(1-2*x)/3);
-  lens.seek(x>.965?1:x<.035?0:.18+.42*u);
+  compareAt(x>.965?1:x<.035?0:.18+.42*u);
 }
 atlas.addEventListener("pointerdown",event=>{
   if (!event.isPrimary || event.button!==0) return;
@@ -187,12 +297,19 @@ function render() {
     x.matches.forEach((line,i) => {
       const b=el("button",lineNo(line));
       b.setAttribute("aria-pressed",String(i===selected));
-      b.onclick=()=>{selected=i;render();lens.start();$("matches").querySelectorAll("button")[i].focus();};
+      b.onclick=()=>{
+        selected=i;
+        compareAt(1);
+        render();
+        $("matches").querySelectorAll("button")[i].focus({preventScroll:true});
+      };
       $("matches").append(b);
     });
   }
+  proof();
 }
 function select(i) {
+  previewing = false;
   current = (i+examples.length)%examples.length;
   expanded = false;
   selected = 0;
@@ -224,6 +341,7 @@ function onHash(){
   const i=examples.findIndex(x=>location.hash==="#"+x.status);
   if (i>=0) {
     current=i;
+    previewing=false;
     expanded=false;
     selected=0;
     render();
