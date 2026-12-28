@@ -1,19 +1,12 @@
 # Source Window
 
-Source Window is a CLI for checking whether a quote still appears in a Markdown or text file after an edit.
+Save citations from Markdown and text files, then check them against a later revision. Each citation includes the file path, line range, exact text and revision ID.
 
-```diff
-- Refunds reach the original payment method within ten business days.
-+ Refunds reach the original payment method within three business days.
-```
+[简体中文](README.zh-CN.md) · [Demo](https://sensmon3.github.io/source-window/) · [HTTP API](API.md)
 
-That's line 4 of `returns.md` in [v1](examples/v1/returns.md#L4) and [v2](examples/v2/returns.md#L4). A link to the file still works. `source-window check` reports `changed` because the original quote is gone.
+## Check a citation
 
-[Check a refund quote](https://sensmon3.github.io/demos/refund/?lang=en) · [Six examples](https://sensmon3.github.io/source-window/) · [Search results](https://sensmon3.github.io/source-window/#results) · [简体中文](README.zh-CN.md)
-
-## Recheck a saved search
-
-You'll need Python 3.11+ and SQLite with FTS5. Run this from the checkout. The default search needs no model or API key.
+Use Python 3.11+ with SQLite FTS5. Run these commands in the repository root. The default search works offline.
 
 ```sh
 python -m pip install .
@@ -21,38 +14,43 @@ source-window index examples/v1
 source-window search "refunds" --limit 1 > saved.json
 source-window index examples/v2
 source-window check saved.json
-source-window ask "How long do refunds take?"
 ```
 
-`saved.json` contains the citation from v1. The last command reads the current revision from SQLite and quotes the updated policy.
+The saved passage covers [lines 4–5 of returns.md](examples/v1/returns.md?plain=1#L4-L5). In [v2](examples/v2/returns.md?plain=1#L4-L5), the refund period changed from ten business days to three. `check` reports `"status": "changed"` and an empty `matches` array.
+
+To quote the current policy, run `source-window ask "How long do refunds take?"`.
 
 > Refunds reach the original payment method within three business days.
 
-| `check` result | What matched |
+### Reading the results
+
+`check` prints one result per citation. It can exit successfully even if the text changed. In a script, read the `status` field.
+
+| Status | Meaning |
 | --- | --- |
-| `unchanged` | Same path, lines and text. |
-| `moved` | One exact match at a different location in the same file. |
-| `renamed` | The old path disappeared and one other file has identical contents. |
-| `ambiguous` | More than one possible destination. |
-| `changed` | The file still exists, but the quote is gone. |
-| `removed` | The old path disappeared and no identical file remains. |
-| `invalid` | The citation didn't match the revision it claimed to quote. |
+| `unchanged` | The original lines still match. |
+| `moved` | One exact match elsewhere in the same file. |
+| `renamed` | The old path is gone. One other file has the same contents. |
+| `ambiguous` | Several locations match. |
+| `changed` | The file exists but the quoted lines no longer match anywhere in it. |
+| `removed` | The file is gone and no identical copy remains. |
+| `invalid` | The citation fails against its own source revision. |
 
-Check the surrounding heading before accepting a match. A sentence moved from “Returns” to “Preorders” may mean something different.
+A match only checks the text. Read the surrounding heading before accepting a moved quote. The [refund example](https://sensmon3.github.io/demos/refund/?lang=en) shows a draft that still cites the old policy.
 
-## Work with older revisions
+## Revisions
 
-By default, `source-window` creates `library.sqlite` in the current directory. Keep it outside the source folder. Use `--db PATH` before the subcommand to select another database.
+By default the CLI keeps `library.sqlite` in the working directory. Put it outside the indexed folder. To choose a different database, pass `--db PATH` before the subcommand.
 
-- `history` lists revision IDs.
-- `diff OLD_ID` shows which files changed.
-- `checkout ID` switches the active revision and keeps the later ones.
+- `history` lists revision IDs. `diff OLD_ID` compares one with the active revision.
+- `check saved.json --revision ID` checks a specific version without switching.
+- `checkout ID` switches the active revision and keeps subsequent versions.
 
-An import writes all files and switches the active revision in one transaction. Each revision has its own FTS5 table so new edits leave earlier BM25 scores intact.
+Each import commits the new files and the revision switch together. Each revision has its own FTS5 table so later edits don't change earlier BM25 scores.
 
-## Search in another language
+## Search across languages
 
-Start Ollama with `bge-m3` installed. These queries use the English v2 handbook from the first example.
+With Ollama running and `bge-m3` installed, try a Chinese query against the English files from v2.
 
 ```sh
 source-window embed
@@ -60,38 +58,31 @@ source-window search "退款到原支付方式需要多久？" --ranking dense
 source-window search "退款到原支付方式需要多久？" --ranking hybrid
 ```
 
-The `--ranking` options above print a ranking trace. To produce a file you can pass to `check`, omit `--ranking`.
+Both commands print rankings. Omit `--ranking` when saving citations for `check`. On [12 test questions](evaluation/README.md), the correct passage ranked first 11 times with BGE-M3, 10 with hybrid search and 8 with FTS5. [Browse the individual results](https://sensmon3.github.io/source-window/#results).
 
-Across [12 check questions](evaluation/README.md), the target passage ranked first 11 times with BGE-M3, 10 with hybrid search and 8 with FTS5. [Inspect all 36 searches](https://sensmon3.github.io/source-window/#results), including the development set.
-
-### Select a line with a model
-
-`ask` normally picks a line by word overlap. You can point it at a Chat Completions endpoint that supports JSON Schema. This example uses [Model Ferry](https://github.com/SenSMon3/model-ferry) and its `local-chat` route.
+By default `ask` selects a line by word overlap. To have a model choose from up to 12 lines, point it at a Chat Completions endpoint with JSON Schema support. This example uses [Model Ferry](https://github.com/SenSMon3/model-ferry).
 
 ```sh
 source-window ask "How long do refunds take?" --embed-model bge-m3 --chat-url http://127.0.0.1:8311/v1 --model local-chat
 ```
 
-The model gets your question and up to 12 candidate lines. It can pick a label or abstain. Source Window fetches the actual text from SQLite, so the quote is exact even when the model picks an irrelevant line. Send private text only to trusted endpoints. Set `SOURCE_WINDOW_TOKEN` if the chat service requires a bearer key.
+The provider receives the question and candidate lines. Only send text you can share with that provider. Set `SOURCE_WINDOW_TOKEN` for bearer authentication. The model selects a label or abstains. Source Window reads the quote from SQLite. A model can still pick the wrong line.
 
-## Storage limits
+## Storage and HTTP access
 
-Imports read UTF-8 `.md` and `.txt` files up to 2 MB each and 32 MB per collection. Hidden paths and symlinks are skipped. Line endings are normalized. The Markdown parser recognizes ATX headings and paragraphs separated by blank lines. It keeps long lines for citation checks, but `ask` skips lines over 480 characters.
+Imports accept UTF-8 `.md` and `.txt` files up to 2 MB each and 32 MB in total. The importer skips hidden paths and symlinks, normalizes line endings and splits Markdown at ATX headings and blank lines. `ask` skips lines over 480 characters. Citation checks keep the full text.
 
-Unchanged text and embeddings are reused. The vector cache key includes the model digest and the passage with its headings. Search scans vectors in memory. This works well for small handbooks. Keeping more revisions takes more disk space.
+Identical text and embeddings are reused across revisions. Vector search scans the cached embeddings in memory.
 
-## HTTP service and tests
-
-Index a directory first. The server opens the database read-only and has no authentication. Bind it to loopback.
+Index a folder before starting the read-only API. It has no authentication, so keep it on loopback.
 
 ```sh
 python -m pip install -e ".[server,dev]"
 python -m pytest -q
-python -m evaluation.demo
 python -m uvicorn source_window.api:factory --factory --host 127.0.0.1 --port 8314
 ```
 
-[API examples](API.md) cover pinned queries, model settings and citation checks. `evaluation.demo` updates the [offline demo](docs/index.html). See [CONTRIBUTING.md](CONTRIBUTING.md) for a smaller test run.
+[Development setup](CONTRIBUTING.md) · [Offline demo](docs/index.html) (refresh with `python -m evaluation.demo`)
 
 ## License
 
